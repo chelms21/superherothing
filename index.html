@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SUPER-BUILD // Hero Draft Game</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            slate: { 850: '#151e32', 950: '#090d16' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes spinPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+    .spinning-card { animation: spinPulse 0.15s infinite; }
+    .slot-hover:hover:not(:disabled) { transform: translateY(-2px); }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-indigo-500 selection:text-white">
+
+  <div class="max-w-5xl mx-auto px-4 py-6">
+    <!-- Top Header -->
+    <header class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-800">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-0.5 text-xs font-bold tracking-wider uppercase rounded bg-indigo-600 text-white">Multiverse Draft</span>
+          <span id="daily-badge" class="hidden px-2.5 py-0.5 text-xs font-bold tracking-wider uppercase rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">Daily Challenge</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1 bg-gradient-to-r from-white via-slate-200 to-indigo-400 bg-clip-text text-transparent">
+          HERO BUILDER
+        </h1>
+      </div>
+
+      <!-- Mode & Universe Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-lg bg-slate-900 p-1 border border-slate-800" role="group">
+          <button onclick="setGameMode('freeplay')" id="btn-mode-freeplay" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-indigo-600 text-white transition">Free Play</button>
+          <button onclick="setGameMode('daily')" id="btn-mode-daily" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-white transition">Daily Seed</button>
+        </div>
+
+        <select id="universe-filter" onchange="handleFilterChange()" class="bg-slate-900 border border-slate-800 text-xs font-semibold rounded-lg px-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500">
+          <option value="ALL">All Universes (40)</option>
+          <option value="Marvel">Marvel Only (20)</option>
+          <option value="DC">DC Only (20)</option>
+        </select>
+
+        <button onclick="resetGame()" title="Restart Run (N)" class="px-3 py-2 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition">
+          New Run
+        </button>
+      </div>
+    </header>
+
+    <!-- Archetype Selector -->
+    <section class="mt-6">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">1. Select Hero Archetype (Stat Weights)</span>
+        <span id="archetype-lock-note" class="text-xs text-slate-500">Locks once your first trait is drafted</span>
+      </div>
+      <div id="archetype-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+    </section>
+
+    <!-- Main Game Arena -->
+    <main class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- Left Column: Spinner & Active Character Card -->
+      <div class="lg:col-span-5 flex flex-col gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between min-h-[380px] relative overflow-hidden">
+          <div id="card-accent-bar" class="absolute top-0 left-0 right-0 h-1.5 bg-indigo-500 transition-colors duration-300"></div>
+
+          <!-- Status Bar -->
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span id="round-indicator" class="font-semibold text-slate-300">Slot 0 / 6 Filled</span>
+            <span id="rarity-pill" class="px-2 py-0.5 rounded font-bold uppercase tracking-wider bg-slate-800 text-slate-400">Ready</span>
+          </div>
+
+          <!-- Active Character Display -->
+          <div id="spinner-display" class="my-auto py-6 text-center">
+            <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-2xl font-black text-indigo-400">
+              ?
+            </div>
+            <h2 class="text-xl font-bold text-white">Ready to Spin</h2>
+            <p class="text-xs text-slate-400 mt-1 max-w-xs mx-auto">
+              Spin the multiverse roster and assign one attribute from each character to build your hero.
+            </p>
+          </div>
+
+          <!-- Action & Lifeline Buttons -->
+          <div class="space-y-2.5 pt-3 border-t border-slate-800/80">
+            <button id="btn-spin" onclick="spinCharacter()" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-500 font-bold text-sm tracking-wide text-white shadow-lg shadow-indigo-950/50 transition cursor-pointer disabled:cursor-not-allowed">
+              SPIN CHARACTER (Space)
+            </button>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-respin" onclick="useRespin()" disabled class="py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-xs font-semibold text-amber-300 border border-slate-700 transition">
+                Re-Spin (<span id="respin-count">2</span> left)
+              </button>
+              <button id="btn-swap" onclick="toggleSwapMode()" disabled class="py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-xs font-semibold text-cyan-300 border border-slate-700 transition">
+                Override Slot (<span id="swap-count">1</span> left)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Keyboard Shortcut Legend -->
+        <div class="bg-slate-900/50 border border-slate-800/60 rounded-xl px-4 py-2.5 flex items-center justify-between text-[11px] text-slate-400">
+          <span><kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-300">Space</kbd> Spin</span>
+          <span><kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-300">1-6</kbd> Assign Trait</span>
+          <span><kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-300">R</kbd> Re-Spin</span>
+        </div>
+      </div>
+
+      <!-- Right Column: 6 Attribute Slots -->
+      <div class="lg:col-span-7 flex flex-col justify-between bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Your Custom Hero Blueprint</h3>
+              <p id="instruction-banner" class="text-xs text-slate-400 mt-0.5">Spin a character to unlock attribute assignment.</p>
+            </div>
+            <div class="text-right">
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Live Projected OVR</span>
+              <span id="live-ovr" class="text-2xl font-black text-indigo-400">--</span>
+            </div>
+          </div>
+
+          <div id="slots-container" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Personal Best Footer -->
+        <div class="mt-5 pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+          <span>Best Free Play OVR: <strong id="best-freeplay" class="text-slate-200">--</strong></span>
+          <span>Daily Streak: <strong id="daily-streak" class="text-amber-400">0</strong> days</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Final Grade & Summary Modal / Panel -->
+    <section id="results-panel" class="hidden mt-6 bg-slate-900 border-2 border-indigo-500/50 rounded-2xl p-6 shadow-2xl">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+        <div class="md:col-span-4 text-center md:border-r border-slate-800 md:pr-6">
+          <span class="text-xs font-bold uppercase tracking-widest text-indigo-400">Final Hero Evaluation</span>
+          <div id="final-ovr" class="text-6xl font-black text-white my-1">92</div>
+          <div id="final-tier-badge" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">
+            S TIER • PLANETARY DEFENDER
+          </div>
+          <p id="final-efficiency" class="text-xs text-slate-400 mt-3"></p>
+        </div>
+
+        <div class="md:col-span-5 space-y-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Synergy & Build Breakdown</h4>
+          <div id="synergy-list" class="space-y-1.5 text-xs"></div>
+        </div>
+
+        <div class="md:col-span-3 flex flex-col gap-2">
+          <button onclick="copyShareCard()" id="btn-share" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-xs text-white transition">
+            Copy Share Card
+          </button>
+          <button onclick="resetGame()" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 font-semibold text-xs text-slate-200 transition">
+            Play Another Run
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. EXPANDED 40-CHARACTER JSON ROSTER
+    // ==========================================
+    const ROSTER = [
+      // STREET (12)
+      { id: "batman", name: "Batman", universe: "DC", alignment: "Hero", rarity: "Street", accentColor: "#475569", stats: { strength: 42, speed: 48, intelligence: 99, durability: 52, energy: 25, combat: 98 } },
+      { id: "nightwing", name: "Nightwing", universe: "DC", alignment: "Hero", rarity: "Street", accentColor: "#0284c7", stats: { strength: 40, speed: 56, intelligence: 86, durability: 48, energy: 18, combat: 95 } },
+      { id: "green_arrow", name: "Green Arrow", universe: "DC", alignment: "Hero", rarity: "Street", accentColor: "#16a34a", stats: { strength: 36, speed: 46, intelligence: 82, durability: 44, energy: 30, combat: 90 } },
+      { id: "catwoman", name: "Catwoman", universe: "DC", alignment: "Anti-Hero", rarity: "Street", accentColor: "#7c3aed", stats: { strength: 34, speed: 58, intelligence: 80, durability: 40, energy: 12, combat: 88 } },
+      { id: "the_joker", name: "The Joker", universe: "DC", alignment: "Villain", rarity: "Street", accentColor: "#9333ea", stats: { strength: 30, speed: 38, intelligence: 94, durability: 45, energy: 22, combat: 64 } },
+      { id: "harley_quinn", name: "Harley Quinn", universe: "DC", alignment: "Anti-Hero", rarity: "Street", accentColor: "#e11d48", stats: { strength: 38, speed: 52, intelligence: 74, durability: 46, energy: 14, combat: 83 } },
+      { id: "daredevil", name: "Daredevil", universe: "Marvel", alignment: "Hero", rarity: "Street", accentColor: "#b91c1c", stats: { strength: 41, speed: 55, intelligence: 81, durability: 50, energy: 15, combat: 96 } },
+      { id: "black_widow", name: "Black Widow", universe: "Marvel", alignment: "Hero", rarity: "Street", accentColor: "#dc2626", stats: { strength: 36, speed: 50, intelligence: 85, durability: 44, energy: 24, combat: 94 } },
+      { id: "hawkeye", name: "Hawkeye", universe: "Marvel", alignment: "Hero", rarity: "Street", accentColor: "#6d28d9", stats: { strength: 35, speed: 45, intelligence: 76, durability: 42, energy: 28, combat: 89 } },
+      { id: "shang_chi", name: "Shang-Chi", universe: "Marvel", alignment: "Hero", rarity: "Street", accentColor: "#ea580c", stats: { strength: 44, speed: 58, intelligence: 75, durability: 50, energy: 35, combat: 99 } },
+      { id: "the_punisher", name: "The Punisher", universe: "Marvel", alignment: "Anti-Hero", rarity: "Street", accentColor: "#334155", stats: { strength: 45, speed: 42, intelligence: 79, durability: 56, energy: 20, combat: 91 } },
+      { id: "kingpin", name: "Kingpin", universe: "Marvel", alignment: "Villain", rarity: "Street", accentColor: "#64748b", stats: { strength: 62, speed: 30, intelligence: 91, durability: 64, energy: 10, combat: 82 } },
+
+      // MID (12)
+      { id: "deathstroke", name: "Deathstroke", universe: "DC", alignment: "Villain", rarity: "Mid", accentColor: "#f97316", stats: { strength: 66, speed: 65, intelligence: 92, durability: 78, energy: 28, combat: 97 } },
+      { id: "cyborg", name: "Cyborg", universe: "DC", alignment: "Hero", rarity: "Mid", accentColor: "#0ea5e9", stats: { strength: 80, speed: 68, intelligence: 93, durability: 82, energy: 84, combat: 66 } },
+      { id: "aquaman", name: "Aquaman", universe: "DC", alignment: "Hero", rarity: "Mid", accentColor: "#0d9488", stats: { strength: 86, speed: 76, intelligence: 72, durability: 85, energy: 64, combat: 84 } },
+      { id: "blue_beetle", name: "Blue Beetle", universe: "DC", alignment: "Hero", rarity: "Mid", accentColor: "#2563eb", stats: { strength: 75, speed: 78, intelligence: 80, durability: 81, energy: 85, combat: 68 } },
+      { id: "bane", name: "Bane", universe: "DC", alignment: "Villain", rarity: "Mid", accentColor: "#15803d", stats: { strength: 74, speed: 46, intelligence: 90, durability: 72, energy: 15, combat: 92 } },
+      { id: "lex_luthor", name: "Lex Luthor", universe: "DC", alignment: "Villain", rarity: "Mid", accentColor: "#65a30d", stats: { strength: 76, speed: 60, intelligence: 99, durability: 78, energy: 80, combat: 55 } },
+      { id: "spider_man", name: "Spider-Man", universe: "Marvel", alignment: "Hero", rarity: "Mid", accentColor: "#e11d48", stats: { strength: 76, speed: 84, intelligence: 91, durability: 74, energy: 30, combat: 85 } },
+      { id: "captain_america", name: "Captain America", universe: "Marvel", alignment: "Hero", rarity: "Mid", accentColor: "#1d4ed8", stats: { strength: 64, speed: 64, intelligence: 84, durability: 68, energy: 20, combat: 96 } },
+      { id: "wolverine", name: "Wolverine", universe: "Marvel", alignment: "Hero", rarity: "Mid", accentColor: "#eab308", stats: { strength: 68, speed: 62, intelligence: 65, durability: 98, energy: 15, combat: 95 } },
+      { id: "black_panther", name: "Black Panther", universe: "Marvel", alignment: "Hero", rarity: "Mid", accentColor: "#7e22ce", stats: { strength: 66, speed: 68, intelligence: 95, durability: 82, energy: 58, combat: 96 } },
+      { id: "deadpool", name: "Deadpool", universe: "Marvel", alignment: "Anti-Hero", rarity: "Mid", accentColor: "#be123c", stats: { strength: 58, speed: 62, intelligence: 68, durability: 97, energy: 25, combat: 92 } },
+      { id: "venom", name: "Venom", universe: "Marvel", alignment: "Anti-Hero", rarity: "Mid", accentColor: "#1e293b", stats: { strength: 85, speed: 76, intelligence: 64, durability: 86, energy: 32, combat: 78 } },
+
+      // COSMIC (10)
+      { id: "wonder_woman", name: "Wonder Woman", universe: "DC", alignment: "Hero", rarity: "Cosmic", accentColor: "#d97706", stats: { strength: 95, speed: 90, intelligence: 82, durability: 93, energy: 78, combat: 98 } },
+      { id: "green_lantern", name: "Green Lantern", universe: "DC", alignment: "Hero", rarity: "Cosmic", accentColor: "#10b981", stats: { strength: 84, speed: 88, intelligence: 78, durability: 86, energy: 96, combat: 74 } },
+      { id: "shazam", name: "Shazam", universe: "DC", alignment: "Hero", rarity: "Cosmic", accentColor: "#ef4444", stats: { strength: 96, speed: 94, intelligence: 74, durability: 94, energy: 88, combat: 70 } },
+      { id: "black_adam", name: "Black Adam", universe: "DC", alignment: "Villain", rarity: "Cosmic", accentColor: "#ca8a04", stats: { strength: 96, speed: 93, intelligence: 80, durability: 94, energy: 89, combat: 86 } },
+      { id: "sinestro", name: "Sinestro", universe: "DC", alignment: "Villain", rarity: "Cosmic", accentColor: "#facc15", stats: { strength: 82, speed: 86, intelligence: 88, durability: 84, energy: 95, combat: 83 } },
+      { id: "thor", name: "Thor", universe: "Marvel", alignment: "Hero", rarity: "Cosmic", accentColor: "#3b82f6", stats: { strength: 97, speed: 86, intelligence: 74, durability: 96, energy: 95, combat: 90 } },
+      { id: "hulk", name: "Hulk", universe: "Marvel", alignment: "Hero", rarity: "Cosmic", accentColor: "#22c55e", stats: { strength: 99, speed: 74, intelligence: 62, durability: 98, energy: 76, combat: 72 } },
+      { id: "iron_man", name: "Iron Man", universe: "Marvel", alignment: "Hero", rarity: "Cosmic", accentColor: "#dc2626", stats: { strength: 82, speed: 84, intelligence: 98, durability: 84, energy: 90, combat: 76 } },
+      { id: "magneto", name: "Magneto", universe: "Marvel", alignment: "Villain", rarity: "Cosmic", accentColor: "#9f1239", stats: { strength: 62, speed: 74, intelligence: 94, durability: 80, energy: 97, combat: 75 } },
+      { id: "doctor_doom", name: "Doctor Doom", universe: "Marvel", alignment: "Villain", rarity: "Cosmic", accentColor: "#059669", stats: { strength: 78, speed: 72, intelligence: 99, durability: 88, energy: 94, combat: 85 } },
+
+      // OMEGA (6)
+      { id: "superman", name: "Superman", universe: "DC", alignment: "Hero", rarity: "Omega", accentColor: "#2563eb", stats: { strength: 99, speed: 98, intelligence: 82, durability: 98, energy: 92, combat: 78 } },
+      { id: "the_flash", name: "The Flash", universe: "DC", alignment: "Hero", rarity: "Omega", accentColor: "#f97316", stats: { strength: 54, speed: 99, intelligence: 86, durability: 72, energy: 84, combat: 68 } },
+      { id: "darkseid", name: "Darkseid", universe: "DC", alignment: "Villain", rarity: "Omega", accentColor: "#4338ca", stats: { strength: 99, speed: 85, intelligence: 95, durability: 99, energy: 98, combat: 88 } },
+      { id: "scarlet_witch", name: "Scarlet Witch", universe: "Marvel", alignment: "Anti-Hero", rarity: "Omega", accentColor: "#dc2626", stats: { strength: 35, speed: 58, intelligence: 76, durability: 60, energy: 99, combat: 62 } },
+      { id: "doctor_strange", name: "Doctor Strange", universe: "Marvel", alignment: "Hero", rarity: "Omega", accentColor: "#0284c7", stats: { strength: 38, speed: 64, intelligence: 96, durability: 68, energy: 98, combat: 74 } },
+      { id: "thanos", name: "Thanos", universe: "Marvel", alignment: "Villain", rarity: "Omega", accentColor: "#7e22ce", stats: { strength: 98, speed: 80, intelligence: 96, durability: 98, energy: 95, combat: 91 } }
+    ];
+
+    // ==========================================
+    // 2. ARCHETYPES & TRAIT DEFINITIONS
+    // ==========================================
+    const TRAITS = [
+      { key: "strength", label: "Strength", short: "STR" },
+      { key: "speed", label: "Speed / Agility", short: "SPD" },
+      { key: "intelligence", label: "Intelligence / Prep", short: "INT" },
+      { key: "durability", label: "Durability / Healing", short: "DUR" },
+      { key: "energy", label: "Energy / Cosmic", short: "ENG" },
+      { key: "combat", label: "Combat Skill", short: "CMB" }
+    ];
+
+    const ARCHETYPES = {
+      avenger: {
+        id: "avenger",
+        name: "All-Around Avenger",
+        desc: "Balanced weights across all 6 stats",
+        weights: { strength: 0.17, speed: 0.17, intelligence: 0.17, durability: 0.17, energy: 0.16, combat: 0.16 }
+      },
+      cosmic: {
+        id: "cosmic",
+        name: "Cosmic Powerhouse",
+        desc: "Heavy on Strength, Durability & Energy",
+        weights: { strength: 0.25, speed: 0.15, intelligence: 0.05, durability: 0.25, energy: 0.25, combat: 0.05 }
+      },
+      vigilante: {
+        id: "vigilante",
+        name: "Tactical Vigilante",
+        desc: "Maximizes Intelligence, Combat & Speed",
+        weights: { strength: 0.10, speed: 0.20, intelligence: 0.30, durability: 0.10, energy: 0.05, combat: 0.25 }
+      },
+      speedster: {
+        id: "speedster",
+        name: "Speedster / Glass Cannon",
+        desc: "High-risk focus on Speed & Energy",
+        weights: { strength: 0.10, speed: 0.35, intelligence: 0.15, durability: 0.05, energy: 0.25, combat: 0.10 }
+      }
+    };
+
+    const RARITY_WEIGHTS = { Street: 35, Mid: 35, Cosmic: 20, Omega: 10 };
+
+    // ==========================================
+    // 3. GAME STATE & SEEDED PRNG
+    // ==========================================
+    let state = {
+      mode: "freeplay", // 'freeplay' | 'daily'
+      universe: "ALL",
+      archetype: "avenger",
+      slots: { strength: null, speed: null, intelligence: null, durability: null, energy: null, combat: null },
+      currentChar: null,
+      isSpinning: false,
+      respinsLeft: 2,
+      swapsLeft: 1,
+      swapModeActive: false,
+      spunHistory: [],
+      rng: Math.random,
+      gameOver: false
+    };
+
+    function getTodayDateString() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function createSeededRng(seedStr) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < seedStr.length; i++) {
+        h ^= seedStr.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return function() {
+        h += 0x6D2B79F5;
+        let t = Math.imul(h ^ (h >>> 15), 1 | h);
+        t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // ==========================================
+    // 4. INITIALIZATION & UI RENDERING
+    // ==========================================
+    function init() {
+      renderArchetypes();
+      renderSlots();
+      loadStorageStats();
+      updateControls();
+    }
+
+    function loadStorageStats() {
+      const best = localStorage.getItem("sb_best_freeplay") || "--";
+      const streak = localStorage.getItem("sb_daily_streak") || "0";
+      document.getElementById("best-freeplay").textContent = best;
+      document.getElementById("daily-streak").textContent = streak;
+    }
+
+    function setGameMode(mode) {
+      state.mode = mode;
+      const isDaily = mode === "daily";
+      document.getElementById("btn-mode-freeplay").className = !isDaily
+        ? "px-3 py-1.5 text-xs font-semibold rounded-md bg-indigo-600 text-white transition"
+        : "px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-white transition";
+      document.getElementById("btn-mode-daily").className = isDaily
+        ? "px-3 py-1.5 text-xs font-semibold rounded-md bg-amber-600 text-white transition"
+        : "px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-white transition";
+      
+      document.getElementById("daily-badge").classList.toggle("hidden", !isDaily);
+      if (isDaily) {
+        document.getElementById("universe-filter").value = "ALL";
+        state.universe = "ALL";
+      }
+      resetGame();
+    }
+
+    function handleFilterChange() {
+      if (state.mode === "daily") {
+        setGameMode("freeplay");
+      }
+      state.universe = document.getElementById("universe-filter").value;
+      resetGame();
+    }
+
+    function selectArchetype(key) {
+      const filledCount = Object.values(state.slots).filter(Boolean).length;
+      if (filledCount > 0 || state.gameOver) return;
+      state.archetype = key;
+      renderArchetypes();
+      updateLiveOvr();
+    }
+
+    function renderArchetypes() {
+      const container = document.getElementById("archetype-grid");
+      const locked = Object.values(state.slots).filter(Boolean).length > 0;
+      document.getElementById("archetype-lock-note").textContent = locked
+        ? "Archetype locked for this run"
+        : "Locks once your first trait is drafted";
+
+      container.innerHTML = Object.values(ARCHETYPES).map(arch => {
+        const active = state.archetype === arch.id;
+        return `
+          <button onclick="selectArchetype('${arch.id}')" ${locked ? 'disabled' : ''}
+            class="text-left p-3 rounded-xl border transition ${
+              active
+                ? 'bg-indigo-950/50 border-indigo-500 text-white'
+                : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700'
+            } ${locked && !active ? 'opacity-45 cursor-not-allowed' : ''}">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold ${active ? 'text-indigo-300' : 'text-slate-200'}">${arch.name}</span>
+              ${active ? '<span class="w-2 h-2 rounded-full bg-indigo-400"></span>' : ''}
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">${arch.desc}</p>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderSlots() {
+      const container = document.getElementById("slots-container");
+      const weights = ARCHETYPES[state.archetype].weights;
+
+      container.innerHTML = TRAITS.map((trait, idx) => {
+        const assigned = state.slots[trait.key];
+        const weightPct = Math.round(weights[trait.key] * 100);
+        const canAssignOpen = state.currentChar && !assigned && !state.isSpinning && !state.swapModeActive;
+        const canSwapFilled = state.currentChar && assigned && !state.isSpinning && state.swapModeActive;
+        const isInteractive = canAssignOpen || canSwapFilled;
+
+        let previewBadge = "";
+        if (isInteractive) {
+          const incomingVal = state.currentChar.stats[trait.key];
+          const colorClass = incomingVal >= 90 ? "text-emerald-400" : incomingVal >= 75 ? "text-indigo-300" : "text-amber-300";
+          previewBadge = `<span class="text-xs font-black ${colorClass}">+${incomingVal} ${canSwapFilled ? '(SWAP)' : ''}</span>`;
+        }
+
+        return `
+          <button onclick="handleSlotClick('${trait.key}')" ${!isInteractive ? 'disabled' : ''}
+            class="slot-hover w-full flex items-center justify-between p-3 rounded-xl border text-left transition ${
+              canSwapFilled
+                ? 'bg-cyan-950/40 border-cyan-500 cursor-pointer'
+                : canAssignOpen
+                ? 'bg-slate-850 border-indigo-500/70 hover:bg-indigo-950/40 cursor-pointer'
+                : assigned
+                ? 'bg-slate-850/90 border-slate-800'
+                : 'bg-slate-950/60 border-slate-800/70 opacity-75'
+            }">
+            <div class="flex items-center gap-3">
+              <span class="w-6 h-6 rounded-md bg-slate-800 text-slate-400 text-xs font-bold flex items-center justify-center">${idx + 1}</span>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-bold text-slate-100">${trait.label}</span>
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">${weightPct}% wt</span>
+                </div>
+                <div class="text-xs text-slate-400 mt-0.5">
+                  ${assigned
+                    ? `<span class="font-semibold text-slate-200">${assigned.character.name}</span> <span class="text-slate-500">(${assigned.character.universe})</span>`
+                    : 'Empty Slot'}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              ${previewBadge}
+              <div class="w-11 h-9 rounded-lg flex items-center justify-center font-black text-base ${
+                assigned
+                  ? getStatBgClass(assigned.value)
+                  : 'bg-slate-900 border border-slate-800 text-slate-600'
+              }">
+                ${assigned ? assigned.value : '--'}
+              </div>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function getStatBgClass(val) {
+      if (val >= 95) return "bg-amber-500/20 text-amber-300 border border-amber-500/40";
+      if (val >= 85) return "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+      if (val >= 70) return "bg-indigo-500/20 text-indigo-300 border border-indigo-500/40";
+      return "bg-slate-800 text-slate-300 border border-slate-700";
+    }
+
+    // ==========================================
+    // 5. SPINNING & DRAFTING LOGIC
+    // ==========================================
+    function pickWeightedCharacter() {
+      const pool = state.universe === "ALL"
+        ? ROSTER
+        : ROSTER.filter(c => c.universe === state.universe);
+
+      // Avoid immediate back-to-back duplicate if possible
+      const available = pool.filter(c => !state.currentChar || c.id !== state.currentChar.id);
+
+      const weightedPool = [];
+      available.forEach(char => {
+        const w = RARITY_WEIGHTS[char.rarity] || 20;
+        for (let i = 0; i < w; i++) weightedPool.push(char);
+      });
+
+      const idx = Math.floor(state.rng() * weightedPool.length);
+      return weightedPool[idx];
+    }
+
+    function spinCharacter() {
+      if (state.isSpinning || state.currentChar || state.gameOver) return;
+      state.isSpinning = true;
+      state.swapModeActive = false;
+      updateControls();
+
+      const display = document.getElementById("spinner-display");
+      display.classList.add("spinning-card");
+
+      let ticks = 0;
+      const totalTicks = 12;
+      const interval = setInterval(() => {
+        const preview = ROSTER[Math.floor(Math.random() * ROSTER.length)];
+        renderCharacterCard(preview, true);
+        ticks++;
+
+        if (ticks >= totalTicks) {
+          clearInterval(interval);
+          display.classList.remove("spinning-card");
+          const chosen = pickWeightedCharacter();
+          state.currentChar = chosen;
+          state.spunHistory.push(chosen);
+          state.isSpinning = false;
+          renderCharacterCard(chosen, false);
+          renderSlots();
+          updateControls();
+          document.getElementById("instruction-banner").textContent = `Assign ${chosen.name} to an open attribute slot!`;
+        }
+      }, 55);
+    }
+
+    function renderCharacterCard(char, isPreview) {
+      document.getElementById("card-accent-bar").style.backgroundColor = char.accentColor;
+      const rarityPill = document.getElementById("rarity-pill");
+      rarityPill.textContent = char.rarity;
+      rarityPill.className = `px-2 py-0.5 rounded font-bold uppercase tracking-wider text-[10px] ${
+        char.rarity === 'Omega' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' :
+        char.rarity === 'Cosmic' ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40' :
+        char.rarity === 'Mid' ? 'bg-indigo-500/20 text-indigo-300' :
+        'bg-slate-800 text-slate-300'
+      }`;
+
+      const statsHtml = TRAITS.map(t => {
+        const val = char.stats[t.key];
+        const isTaken = Boolean(state.slots[t.key]);
+        return `
+          <div class="p-2 rounded-lg bg-slate-950/80 border border-slate-800/80 flex items-center justify-between ${isTaken && !state.swapModeActive ? 'opacity-40' : ''}">
+            <span class="text-[11px] font-bold text-slate-400">${t.short}</span>
+            <span class="text-xs font-black ${val >= 90 ? 'text-amber-300' : val >= 75 ? 'text-emerald-300' : 'text-slate-200'}">${val}</span>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("spinner-display").innerHTML = `
+        <div class="text-center">
+          <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-400 mb-1">
+            <span>${char.universe}</span> • <span>${char.alignment}</span>
+          </div>
+          <h2 class="text-2xl font-black text-white tracking-tight">${char.name}</h2>
+          <div class="grid grid-cols-3 gap-2 mt-4 text-left">
+            ${statsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleSlotClick(traitKey) {
+      if (!state.currentChar || state.isSpinning || state.gameOver) return;
+
+      if (state.swapModeActive && state.slots[traitKey]) {
+        state.slots[traitKey] = {
+          character: state.currentChar,
+          value: state.currentChar.stats[traitKey]
+        };
+        state.swapsLeft--;
+        state.swapModeActive = false;
+        state.currentChar = null;
+      } else if (!state.slots[traitKey] && !state.swapModeActive) {
+        state.slots[traitKey] = {
+          character: state.currentChar,
+          value: state.currentChar.stats[traitKey]
+        };
+        state.currentChar = null;
+      } else {
+        return;
+      }
+
+      renderArchetypes();
+      renderSlots();
+      updateLiveOvr();
+      updateControls();
+
+      const filledCount = Object.values(state.slots).filter(Boolean).length;
+      document.getElementById("round-indicator").textContent = `Slot ${filledCount} / 6 Filled`;
+
+      if (filledCount === 6) {
+        finishGame();
+      } else {
+        document.getElementById("spinner-display").innerHTML = `
+          <div class="py-6 text-center">
+            <p class="text-sm font-bold text-slate-200">Trait Locked!</p>
+            <p class="text-xs text-slate-400 mt-1">Spin next character for your remaining ${6 - filledCount} slot(s).</p>
+          </div>
+        `;
+        document.getElementById("instruction-banner").textContent = "Press SPIN CHARACTER to roll your next hero.";
+      }
+    }
+
+    function useRespin() {
+      if (!state.currentChar || state.respinsLeft <= 0 || state.isSpinning) return;
+      state.respinsLeft--;
+      state.currentChar = null;
+      state.swapModeActive = false;
+      renderSlots();
+      updateControls();
+      spinCharacter();
+    }
+
+    function toggleSwapMode() {
+      const filledCount = Object.values(state.slots).filter(Boolean).length;
+      if (!state.currentChar || state.swapsLeft <= 0 || filledCount === 0) return;
+      state.swapModeActive = !state.swapModeActive;
+      renderSlots();
+      if (state.currentChar) renderCharacterCard(state.currentChar, false);
+      document.getElementById("instruction-banner").textContent = state.swapModeActive
+        ? "SWAP ACTIVE: Click any already-filled slot to overwrite it!"
+        : `Assign ${state.currentChar.name} to an open attribute slot!`;
+    }
+
+    function updateControls() {
+      const filledCount = Object.values(state.slots).filter(Boolean).length;
+      document.getElementById("btn-spin").disabled = state.isSpinning || Boolean(state.currentChar) || state.gameOver;
+      document.getElementById("btn-respin").disabled = !state.currentChar || state.respinsLeft <= 0 || state.isSpinning;
+      document.getElementById("btn-swap").disabled = !state.currentChar || state.swapsLeft <= 0 || filledCount === 0 || state.isSpinning;
+      document.getElementById("respin-count").textContent = state.respinsLeft;
+      document.getElementById("swap-count").textContent = state.swapsLeft;
+    }
+
+    // ==========================================
+    // 6. SCORING, SYNERGIES & TIER EVALUATION
+    // ==========================================
+    function calculateBaseOvr() {
+      const weights = ARCHETYPES[state.archetype].weights;
+      let total = 0;
+      let weightUsed = 0;
+      TRAITS.forEach(t => {
+        if (state.slots[t.key]) {
+          total += state.slots[t.key].value * weights[t.key];
+          weightUsed += weights[t.key];
+        }
+      });
+      if (weightUsed === 0) return null;
+      return Math.round(total / weightUsed);
+    }
+
+    function updateLiveOvr() {
+      const ovr = calculateBaseOvr();
+      document.getElementById("live-ovr").textContent = ovr !== null ? ovr : "--";
+    }
+
+    function evaluateSynergies() {
+      const entries = Object.values(state.slots);
+      const bonuses = [];
+      let bonusPoints = 0;
+
+      const marvelCount = entries.filter(e => e.character.universe === "Marvel").length;
+      const dcCount = entries.filter(e => e.character.universe === "DC").length;
+      if (marvelCount === 3 && dcCount === 3) {
+        bonuses.push({ label: "Multiverse Hybrid (3 Marvel / 3 DC)", pts: 2 });
+        bonusPoints += 2;
+      }
+
+      const alignments = new Set(entries.map(e => e.character.alignment));
+      if (alignments.has("Hero") && (alignments.has("Villain") || alignments.has("Anti-Hero"))) {
+        bonuses.push({ label: "Balanced Alignment (Light & Dark)", pts: 2 });
+        bonusPoints += 2;
+      }
+
+      if (entries.every(e => e.value >= 75)) {
+        bonuses.push({ label: "Pure Specialist (All Stats 75+)", pts: 3 });
+        bonusPoints += 3;
+      }
+
+      return { bonuses, bonusPoints };
+    }
+
+    function getTierInfo(ovr) {
+      if (ovr >= 94) return { tier: "S+ Tier", title: "Omega-Level Threat" };
+      if (ovr >= 88) return { tier: "S Tier", title: "Planetary Defender" };
+      if (ovr >= 80) return { tier: "A Tier", title: "Avenger / Justice League Core" };
+      if (ovr >= 70) return { tier: "B Tier", title: "City Protector" };
+      if (ovr >= 58) return { tier: "C Tier", title: "Street-Level Vigilante" };
+      return { tier: "D Tier", title: "Sidekick in Training" };
+    }
+
+    function finishGame() {
+      state.gameOver = true;
+      updateControls();
+
+      const baseOvr = calculateBaseOvr();
+      const { bonuses, bonusPoints } = evaluateSynergies();
+      const finalOvr = Math.min(99, baseOvr + bonusPoints);
+      const tierInfo = getTierInfo(finalOvr);
+
+      document.getElementById("live-ovr").textContent = finalOvr;
+      document.getElementById("final-ovr").textContent = finalOvr;
+      document.getElementById("final-tier-badge").textContent = `${tierInfo.tier} • ${tierInfo.title}`;
+      document.getElementById("final-efficiency").textContent = `Base OVR: ${baseOvr} | Synergy Bonus: +${bonusPoints} | Spins Used: ${state.spunHistory.length}`;
+
+      const synergyContainer = document.getElementById("synergy-list");
+      synergyContainer.innerHTML = bonuses.length > 0
+        ? bonuses.map(b => `<div class="px-3 py-1.5 rounded-lg bg-emerald-950/50 border border-emerald-500/30 text-emerald-300 flex justify-between"><span>${b.label}</span><strong>+${b.pts} OVR</strong></div>`).join("")
+        : `<div class="px-3 py-2 rounded-lg bg-slate-950/60 border border-slate-800 text-slate-400">No bonus synergies triggered this run. Try mixing 3 Marvel + 3 DC or keeping all stats 75+!</div>`;
+
+      document.getElementById("results-panel").classList.remove("hidden");
+
+      // Save High Scores
+      if (state.mode === "freeplay") {
+        const prevBest = parseInt(localStorage.getItem("sb_best_freeplay") || "0", 10);
+        if (finalOvr > prevBest) {
+          localStorage.setItem("sb_best_freeplay", finalOvr);
+        }
+      } else {
+        const today = getTodayDateString();
+        const lastDaily = localStorage.getItem("sb_last_daily");
+        if (lastDaily !== today) {
+          const streak = parseInt(localStorage.getItem("sb_daily_streak") || "0", 10) + 1;
+          localStorage.setItem("sb_daily_streak", streak);
+          localStorage.setItem("sb_last_daily", today);
+        }
+      }
+      loadStorageStats();
+    }
+
+    function copyShareCard() {
+      const finalOvr = document.getElementById("final-ovr").textContent;
+      const badge = document.getElementById("final-tier-badge").textContent;
+      const archName = ARCHETYPES[state.archetype].name;
+      const modeLabel = state.mode === "daily" ? `Daily (${getTodayDateString()})` : "Free Play";
+
+      const lines = TRAITS.map(t => {
+        const s = state.slots[t.key];
+        const block = s.value >= 90 ? "🟨" : s.value >= 80 ? "🟩" : s.value >= 70 ? "🟦" : "⬜";
+        return `${block} ${t.short}: ${s.value} (${s.character.name})`;
+      });
+
+      const shareText = [
+        `🦸 HERO BUILDER — ${modeLabel}`,
+        `Archetype: ${archName}`,
+        `Final OVR: ${finalOvr} (${badge})`,
+        ``,
+        ...lines
+      ].join("\n");
+
+      navigator.clipboard.writeText(shareText).then(() => {
+        const btn = document.getElementById("btn-share");
+        btn.textContent = "Copied to Clipboard!";
+        setTimeout(() => { btn.textContent = "Copy Share Card"; }, 2000);
+      });
+    }
+
+    function resetGame() {
+      state.slots = { strength: null, speed: null, intelligence: null, durability: null, energy: null, combat: null };
+      state.currentChar = null;
+      state.isSpinning = false;
+      state.respinsLeft = 2;
+      state.swapsLeft = 1;
+      state.swapModeActive = false;
+      state.spunHistory = [];
+      state.gameOver = false;
+      state.rng = state.mode === "daily"
+        ? createSeededRng(`superbuild-${getTodayDateString()}`)
+        : Math.random;
+
+      document.getElementById("results-panel").classList.add("hidden");
+      document.getElementById("round-indicator").textContent = "Slot 0 / 6 Filled";
+      document.getElementById("rarity-pill").textContent = "Ready";
+      document.getElementById("rarity-pill").className = "px-2 py-0.5 rounded font-bold uppercase tracking-wider bg-slate-800 text-slate-400";
+      document.getElementById("card-accent-bar").style.backgroundColor = "#6366f1";
+      document.getElementById("instruction-banner").textContent = "Spin a character to unlock attribute assignment.";
+      document.getElementById("spinner-display").innerHTML = `
+        <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-2xl font-black text-indigo-400">?</div>
+        <h2 class="text-xl font-bold text-white">Ready to Spin</h2>
+        <p class="text-xs text-slate-400 mt-1 max-w-xs mx-auto">Spin the multiverse roster and assign one attribute from each character to build your hero.</p>
+      `;
+
+      renderArchetypes();
+      renderSlots();
+      updateLiveOvr();
+      updateControls();
+    }
+
+    // Keyboard Shortcuts
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        spinCharacter();
+      } else if (e.key.toLowerCase() === "r") {
+        useRespin();
+      } else if (e.key.toLowerCase() === "n") {
+        resetGame();
+      } else if (["1", "2", "3", "4", "5", "6"].includes(e.key)) {
+        const trait = TRAITS[parseInt(e.key, 10) - 1];
+        if (trait) handleSlotClick(trait.key);
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>
