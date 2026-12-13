@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SUPER-BUILD // Hero Draft Game</title>
+  <title>SUPER-BUILD // Hero Draft & Boss Battle</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -139,35 +139,74 @@
         <!-- Personal Best Footer -->
         <div class="mt-5 pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
           <span>Best Free Play OVR: <strong id="best-freeplay" class="text-slate-200">--</strong></span>
+          <span>Bosses Defeated: <strong id="boss-wins" class="text-rose-400">0</strong></span>
           <span>Daily Streak: <strong id="daily-streak" class="text-amber-400">0</strong> days</span>
         </div>
       </div>
     </main>
 
-    <!-- Final Grade & Summary Modal / Panel -->
-    <section id="results-panel" class="hidden mt-6 bg-slate-900 border-2 border-indigo-500/50 rounded-2xl p-6 shadow-2xl">
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-        <div class="md:col-span-4 text-center md:border-r border-slate-800 md:pr-6">
-          <span class="text-xs font-bold uppercase tracking-widest text-indigo-400">Final Hero Evaluation</span>
-          <div id="final-ovr" class="text-6xl font-black text-white my-1">92</div>
-          <div id="final-tier-badge" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">
-            S TIER • PLANETARY DEFENDER
+    <!-- Final Grade & Boss Battle Panel -->
+    <section id="results-panel" class="hidden mt-6 space-y-6">
+      <!-- Top Evaluation Card -->
+      <div class="bg-slate-900 border-2 border-indigo-500/50 rounded-2xl p-6 shadow-2xl">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div class="md:col-span-4 text-center md:border-r border-slate-800 md:pr-6">
+            <span class="text-xs font-bold uppercase tracking-widest text-indigo-400">Final Hero Evaluation</span>
+            <div id="final-ovr" class="text-6xl font-black text-white my-1">92</div>
+            <div id="final-tier-badge" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">
+              S TIER • PLANETARY DEFENDER
+            </div>
+            <p id="final-efficiency" class="text-xs text-slate-400 mt-3"></p>
           </div>
-          <p id="final-efficiency" class="text-xs text-slate-400 mt-3"></p>
+
+          <div class="md:col-span-5 space-y-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Synergy & Build Breakdown</h4>
+            <div id="synergy-list" class="space-y-1.5 text-xs"></div>
+          </div>
+
+          <div class="md:col-span-3 flex flex-col gap-2">
+            <button onclick="copyShareCard()" id="btn-share" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-xs text-white transition">
+              Copy Share Card
+            </button>
+            <button onclick="resetGame()" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 font-semibold text-xs text-slate-200 transition">
+              Play Another Run
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Boss Battle Simulator Arena -->
+      <div class="bg-slate-900 border border-rose-500/40 rounded-2xl p-6 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-800">
+          <div>
+            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">
+              Post-Draft Encounter
+            </span>
+            <h3 class="text-lg font-extrabold text-white mt-1">MULTIVERSE BOSS SIMULATOR</h3>
+            <p class="text-xs text-slate-400">Select a cosmic or tactical threat to test your drafted stats in a 3-round clash.</p>
+          </div>
+
+          <!-- Boss Selector Buttons -->
+          <div id="boss-selector" class="flex flex-wrap gap-2"></div>
         </div>
 
-        <div class="md:col-span-5 space-y-2">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Synergy & Build Breakdown</h4>
-          <div id="synergy-list" class="space-y-1.5 text-xs"></div>
-        </div>
+        <!-- Battle Output Grid -->
+        <div class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <!-- Boss Profile Card -->
+          <div id="boss-profile-card" class="lg:col-span-4 bg-slate-950/90 border border-slate-800 rounded-xl p-4 flex flex-col justify-between"></div>
 
-        <div class="md:col-span-3 flex flex-col gap-2">
-          <button onclick="copyShareCard()" id="btn-share" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-xs text-white transition">
-            Copy Share Card
-          </button>
-          <button onclick="resetGame()" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 font-semibold text-xs text-slate-200 transition">
-            Play Another Run
-          </button>
+          <!-- 3-Round Combat Log & Outcome -->
+          <div class="lg:col-span-8 bg-slate-950/90 border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Combat Simulation Log</span>
+                <span id="battle-verdict-pill" class="px-2.5 py-0.5 rounded text-xs font-extrabold uppercase tracking-wider"></span>
+              </div>
+              <div id="battle-rounds-log" class="space-y-2.5 text-xs"></div>
+            </div>
+
+            <div id="battle-summary-bar" class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -228,7 +267,83 @@
     ];
 
     // ==========================================
-    // 2. ARCHETYPES & TRAIT DEFINITIONS
+    // 2. BOSS ROSTER & ENCOUNTER DEFINITIONS
+    // ==========================================
+    const BOSSES = [
+      {
+        id: "loki",
+        name: "Loki",
+        title: "God of Mischief",
+        universe: "Marvel",
+        difficulty: "Tier I • Tactical",
+        targetRating: 74,
+        accentColor: "#16a34a",
+        rounds: [
+          { trait: "intelligence", bossStat: 82, prompt: "Illusion Labyrinth: Sees through astral duplicates" },
+          { trait: "combat", bossStat: 72, prompt: "Scepter Duel: Close-quarters blade exchange" },
+          { trait: "energy", bossStat: 70, prompt: "Chitauri Portal Surge: Seals the dimensional rift" }
+        ]
+      },
+      {
+        id: "ultron",
+        name: "Ultron",
+        title: "Prime Consciousness",
+        universe: "Marvel",
+        difficulty: "Tier II • Tech",
+        targetRating: 81,
+        accentColor: "#dc2626",
+        rounds: [
+          { trait: "intelligence", bossStat: 88, prompt: "Net-Core Firewall: Hacks Ultron's hive network" },
+          { trait: "speed", bossStat: 78, prompt: "Sentry Swarm: Intercepts airborne drones" },
+          { trait: "energy", bossStat: 82, prompt: "Vibranium Shell Breach: Overloads reactor core" }
+        ]
+      },
+      {
+        id: "thanos",
+        name: "Thanos",
+        title: "The Mad Titan",
+        universe: "Marvel",
+        difficulty: "Tier III • Warlord",
+        targetRating: 88,
+        accentColor: "#7e22ce",
+        rounds: [
+          { trait: "combat", bossStat: 90, prompt: "Titan Vanguard: Matches double-edged blade mastery" },
+          { trait: "strength", bossStat: 92, prompt: "Gauntlet Grip: Pries open the Infinity Gauntlet" },
+          { trait: "durability", bossStat: 88, prompt: "Power Stone Shockwave: Endures cosmic blast" }
+        ]
+      },
+      {
+        id: "darkseid",
+        name: "Darkseid",
+        title: "Lord of Apokolips",
+        universe: "DC",
+        difficulty: "Tier IV • New God",
+        targetRating: 92,
+        accentColor: "#4338ca",
+        rounds: [
+          { trait: "speed", bossStat: 86, prompt: "Omega Beam Evasion: Outruns zigzagging laser locks" },
+          { trait: "durability", bossStat: 95, prompt: "Apokoliptian Strike: Tanks a direct Omega Sanction hit" },
+          { trait: "strength", bossStat: 95, prompt: "Anti-Life Showdown: Shatters Darkseid's armor" }
+        ]
+      },
+      {
+        id: "galactus",
+        name: "Galactus",
+        title: "Devourer of Worlds",
+        universe: "Marvel",
+        difficulty: "Tier V • Cosmic Entity",
+        targetRating: 95,
+        accentColor: "#d97706",
+        rounds: [
+          { trait: "intelligence", bossStat: 94, prompt: "Ultimate Nullifier: Calibrates cosmic weapon schematics" },
+          { trait: "energy", bossStat: 98, prompt: "Power Cosmic Clash: Matches planetary siphon beams" },
+          { trait: "speed", bossStat: 92, prompt: "Worldship Breach: Strikes before Earth's core drains" }
+        ]
+      }
+    ];
+
+    // ==========================================
+    // 3. ARCHETYPES & TRAIT DEFINITIONS
     // ==========================================
     const TRAITS = [
       { key: "strength", label: "Strength", short: "STR" },
@@ -269,10 +384,10 @@
     const RARITY_WEIGHTS = { Street: 35, Mid: 35, Cosmic: 20, Omega: 10 };
 
     // ==========================================
-    // 3. GAME STATE & SEEDED PRNG
+    // 4. GAME STATE & SEEDED PRNG
     // ==========================================
     let state = {
-      mode: "freeplay", // 'freeplay' | 'daily'
+      mode: "freeplay",
       universe: "ALL",
       archetype: "avenger",
       slots: { strength: null, speed: null, intelligence: null, durability: null, energy: null, combat: null },
@@ -283,7 +398,10 @@
       swapModeActive: false,
       spunHistory: [],
       rng: Math.random,
-      gameOver: false
+      gameOver: false,
+      selectedBossId: "thanos",
+      lastBattleOutcome: null,
+      bossAwardedThisRun: false
     };
 
     function getTodayDateString() {
@@ -306,7 +424,7 @@
     }
 
     // ==========================================
-    // 4. INITIALIZATION & UI RENDERING
+    // 5. INITIALIZATION & UI RENDERING
     // ==========================================
     function init() {
       renderArchetypes();
@@ -316,10 +434,9 @@
     }
 
     function loadStorageStats() {
-      const best = localStorage.getItem("sb_best_freeplay") || "--";
-      const streak = localStorage.getItem("sb_daily_streak") || "0";
-      document.getElementById("best-freeplay").textContent = best;
-      document.getElementById("daily-streak").textContent = streak;
+      document.getElementById("best-freeplay").textContent = localStorage.getItem("sb_best_freeplay") || "--";
+      document.getElementById("daily-streak").textContent = localStorage.getItem("sb_daily_streak") || "0";
+      document.getElementById("boss-wins").textContent = localStorage.getItem("sb_boss_wins") || "0";
     }
 
     function setGameMode(mode) {
@@ -341,9 +458,7 @@
     }
 
     function handleFilterChange() {
-      if (state.mode === "daily") {
-        setGameMode("freeplay");
-      }
+      if (state.mode === "daily") setGameMode("freeplay");
       state.universe = document.getElementById("universe-filter").value;
       resetGame();
     }
@@ -449,14 +564,13 @@
     }
 
     // ==========================================
-    // 5. SPINNING & DRAFTING LOGIC
+    // 6. SPINNING & DRAFTING LOGIC
     // ==========================================
     function pickWeightedCharacter() {
       const pool = state.universe === "ALL"
         ? ROSTER
         : ROSTER.filter(c => c.universe === state.universe);
 
-      // Avoid immediate back-to-back duplicate if possible
       const available = pool.filter(c => !state.currentChar || c.id !== state.currentChar.id);
 
       const weightedPool = [];
@@ -482,7 +596,7 @@
       const totalTicks = 12;
       const interval = setInterval(() => {
         const preview = ROSTER[Math.floor(Math.random() * ROSTER.length)];
-        renderCharacterCard(preview, true);
+        renderCharacterCard(preview);
         ticks++;
 
         if (ticks >= totalTicks) {
@@ -492,7 +606,7 @@
           state.currentChar = chosen;
           state.spunHistory.push(chosen);
           state.isSpinning = false;
-          renderCharacterCard(chosen, false);
+          renderCharacterCard(chosen);
           renderSlots();
           updateControls();
           document.getElementById("instruction-banner").textContent = `Assign ${chosen.name} to an open attribute slot!`;
@@ -500,14 +614,14 @@
       }, 55);
     }
 
-    function renderCharacterCard(char, isPreview) {
+    function renderCharacterCard(char) {
       document.getElementById("card-accent-bar").style.backgroundColor = char.accentColor;
       const rarityPill = document.getElementById("rarity-pill");
       rarityPill.textContent = char.rarity;
       rarityPill.className = `px-2 py-0.5 rounded font-bold uppercase tracking-wider text-[10px] ${
         char.rarity === 'Omega' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' :
         char.rarity === 'Cosmic' ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40' :
-        char.rarity === 'Mid' ? 'bg-indigo-500/20 text-indigo-300' :
+        char.rarity === 'Mid' ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/40' :
         'bg-slate-800 text-slate-300'
       }`;
 
@@ -592,7 +706,7 @@
       if (!state.currentChar || state.swapsLeft <= 0 || filledCount === 0) return;
       state.swapModeActive = !state.swapModeActive;
       renderSlots();
-      if (state.currentChar) renderCharacterCard(state.currentChar, false);
+      if (state.currentChar) renderCharacterCard(state.currentChar);
       document.getElementById("instruction-banner").textContent = state.swapModeActive
         ? "SWAP ACTIVE: Click any already-filled slot to overwrite it!"
         : `Assign ${state.currentChar.name} to an open attribute slot!`;
@@ -608,7 +722,7 @@
     }
 
     // ==========================================
-    // 6. SCORING, SYNERGIES & TIER EVALUATION
+    // 7. SCORING, SYNERGIES & BOSS BATTLE ENGINE
     // ==========================================
     function calculateBaseOvr() {
       const weights = ARCHETYPES[state.archetype].weights;
@@ -664,6 +778,121 @@
       return { tier: "D Tier", title: "Sidekick in Training" };
     }
 
+    function selectBoss(bossId) {
+      state.selectedBossId = bossId;
+      runBossSimulation(bossId);
+    }
+
+    function runBossSimulation(bossId) {
+      const boss = BOSSES.find(b => b.id === bossId) || BOSSES[2];
+      const finalOvr = parseInt(document.getElementById("final-ovr").textContent, 10);
+
+      // Render Boss Selector Buttons
+      document.getElementById("boss-selector").innerHTML = BOSSES.map(b => {
+        const active = b.id === boss.id;
+        return `
+          <button onclick="selectBoss('${b.id}')"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
+              active
+                ? 'bg-rose-600 border-rose-400 text-white shadow-md shadow-rose-950/60'
+                : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700'
+            }">
+            ${b.name}
+          </button>
+        `;
+      }).join("");
+
+      // Simulate 3 Key Attribute Clashes
+      let roundsWon = 0;
+      let totalEdge = 0;
+
+      const roundLogsHtml = boss.rounds.map((r, index) => {
+        const traitMeta = TRAITS.find(t => t.key === r.trait);
+        const drafted = state.slots[r.trait];
+        const heroVal = drafted.value;
+        const diff = heroVal - r.bossStat;
+        totalEdge += diff;
+
+        const wonRound = heroVal >= r.bossStat;
+        if (wonRound) roundsWon++;
+
+        return `
+          <div class="p-3 rounded-lg bg-slate-900 border ${wonRound ? 'border-emerald-500/30' : 'border-rose-500/30'} flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">Round ${index + 1} • ${traitMeta.short}</span>
+                <span class="font-bold text-slate-100">${r.prompt}</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">
+                Your <strong class="text-slate-200">${drafted.character.name}</strong> ${traitMeta.label} (${heroVal}) vs. ${boss.name} (${r.bossStat})
+              </p>
+            </div>
+            <div class="shrink-0 text-right">
+              <span class="px-2 py-1 rounded font-black text-[11px] ${wonRound ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+                ${wonRound ? `WIN (+${diff})` : `LOSS (${diff})`}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Overall Victory Calculation (Combines OVR vs Target + Round Edge)
+      const compositeScore = finalOvr + Math.round(totalEdge * 0.25);
+      const victory = roundsWon >= 2 && compositeScore >= boss.targetRating;
+
+      state.lastBattleOutcome = {
+        bossName: boss.name,
+        victory,
+        roundsWon
+      };
+
+      if (victory && !state.bossAwardedThisRun) {
+        state.bossAwardedThisRun = true;
+        const wins = parseInt(localStorage.getItem("sb_boss_wins") || "0", 10) + 1;
+        localStorage.setItem("sb_boss_wins", wins);
+        loadStorageStats();
+      }
+
+      // Render Boss Profile Card
+      document.getElementById("boss-profile-card").innerHTML = `
+        <div>
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${boss.universe} • ${boss.difficulty}</span>
+            <span class="text-xs font-black text-rose-400">REQ OVR: ${boss.targetRating}</span>
+          </div>
+          <h4 class="text-2xl font-black text-white mt-1">${boss.name}</h4>
+          <p class="text-xs text-slate-400">${boss.title}</p>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-800 space-y-1.5 text-xs">
+          <div class="flex justify-between">
+            <span class="text-slate-400">Your Final OVR:</span>
+            <strong class="text-white">${finalOvr}</strong>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Clashes Won:</span>
+            <strong class="${roundsWon >= 2 ? 'text-emerald-400' : 'text-rose-400'}">${roundsWon} / 3</strong>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Net Stat Advantage:</span>
+            <strong class="${totalEdge >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${totalEdge >= 0 ? '+' + totalEdge : totalEdge}</strong>
+          </div>
+        </div>
+      `;
+
+      // Render Verdict & Log
+      const verdictPill = document.getElementById("battle-verdict-pill");
+      verdictPill.textContent = victory ? `VICTORY • ${boss.name.toUpperCase()} DEFEATED` : `DEFEAT • OVERWHELMED BY ${boss.name.toUpperCase()}`;
+      verdictPill.className = victory
+        ? "px-2.5 py-0.5 rounded text-xs font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+        : "px-2.5 py-0.5 rounded text-xs font-extrabold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/40";
+
+      document.getElementById("battle-rounds-log").innerHTML = roundLogsHtml;
+      document.getElementById("battle-summary-bar").innerHTML = victory
+        ? `<span class="text-emerald-300 font-semibold">Your hero neutralized ${boss.name} across ${roundsWon}/3 phases! Try a harder boss above.</span>`
+        : `<span class="text-rose-300 font-semibold">${boss.name} exploited your lower traits. Test your build against an earlier tier boss or start a new run!</span>`;
+    }
+
     function finishGame() {
       state.gameOver = true;
       updateControls();
@@ -684,6 +913,10 @@
         : `<div class="px-3 py-2 rounded-lg bg-slate-950/60 border border-slate-800 text-slate-400">No bonus synergies triggered this run. Try mixing 3 Marvel + 3 DC or keeping all stats 75+!</div>`;
 
       document.getElementById("results-panel").classList.remove("hidden");
+
+      // Auto-select an appropriate boss challenge based on OVR
+      const defaultBoss = finalOvr >= 94 ? "galactus" : finalOvr >= 90 ? "darkseid" : finalOvr >= 85 ? "thanos" : finalOvr >= 78 ? "ultron" : "loki";
+      runBossSimulation(defaultBoss);
 
       // Save High Scores
       if (state.mode === "freeplay") {
@@ -715,13 +948,18 @@
         return `${block} ${t.short}: ${s.value} (${s.character.name})`;
       });
 
+      const bossLine = state.lastBattleOutcome
+        ? `⚔️ Boss Clash: ${state.lastBattleOutcome.victory ? 'DEFEATED' : 'FALLEN to'} ${state.lastBattleOutcome.bossName} (${state.lastBattleOutcome.roundsWon}/3)`
+        : "";
+
       const shareText = [
         `🦸 HERO BUILDER — ${modeLabel}`,
         `Archetype: ${archName}`,
         `Final OVR: ${finalOvr} (${badge})`,
+        bossLine,
         ``,
         ...lines
-      ].join("\n");
+      ].filter(Boolean).join("\n");
 
       navigator.clipboard.writeText(shareText).then(() => {
         const btn = document.getElementById("btn-share");
@@ -739,6 +977,8 @@
       state.swapModeActive = false;
       state.spunHistory = [];
       state.gameOver = false;
+      state.lastBattleOutcome = null;
+      state.bossAwardedThisRun = false;
       state.rng = state.mode === "daily"
         ? createSeededRng(`superbuild-${getTodayDateString()}`)
         : Math.random;
