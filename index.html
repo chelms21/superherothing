@@ -194,7 +194,7 @@
             </div>
 
             <div class="md:col-span-4 space-y-2">
-              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Synergy & Build Breakdown</h4>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Synergies & Rivalries</h4>
               <div id="synergy-list" class="space-y-1.5 text-xs"></div>
             </div>
 
@@ -231,7 +231,7 @@
                 <span id="encounter-mode-label" class="text-[11px] font-bold text-slate-400">Single Boss Clash</span>
               </div>
               <h3 class="text-lg font-extrabold text-white mt-1">MULTIVERSE BOSS ARENA</h3>
-              <p class="text-xs text-slate-400">Fight an individual threat or launch the 5-Boss Survival Gauntlet with persistent health carryover.</p>
+              <p class="text-xs text-slate-400">Exploit each boss's weakness trait and battle through single clashes or the 5-Boss Gauntlet.</p>
             </div>
 
             <!-- Mode Toggle + Boss Selector -->
@@ -337,7 +337,6 @@
   <!-- ========================================== -->
   <div id="roster-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="handleRosterBackdropClick(event)">
     <div class="w-full max-w-4xl max-h-[86vh] bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
-      <!-- Modal Header -->
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-4">
         <div>
           <h2 class="text-lg font-extrabold text-white">Multiverse Roster Index</h2>
@@ -348,7 +347,6 @@
         </button>
       </div>
 
-      <!-- Modal Filters -->
       <div class="px-5 py-3 bg-slate-950/60 border-b border-slate-800/80 flex flex-wrap items-center gap-2.5">
         <input id="roster-search" type="text" oninput="renderRosterModal()" placeholder="Search character name..."
           class="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-medium text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
@@ -368,7 +366,6 @@
         </select>
       </div>
 
-      <!-- Modal Grid -->
       <div id="roster-modal-grid" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </div>
   </div>
@@ -454,8 +451,29 @@
     ];
 
     // ==========================================
-    // 2. BOSS ROSTER (ORDERED FOR GAUNTLET)
+    // 2. RIVALRIES & BOSSES (WITH WEAKNESSES)
     // ==========================================
+    const RIVALRIES = [
+      { pair: ["batman", "the_joker"], label: "Rivalry: Batman vs. The Joker", pts: 3 },
+      { pair: ["batman", "bane"], label: "Rivalry: Batman vs. Bane", pts: 3 },
+      { pair: ["batman", "deathstroke"], label: "Rivalry: Batman vs. Deathstroke", pts: 3 },
+      { pair: ["superman", "lex_luthor"], label: "Rivalry: Superman vs. Lex Luthor", pts: 3 },
+      { pair: ["superman", "darkseid"], label: "Rivalry: Superman vs. Darkseid", pts: 3 },
+      { pair: ["the_flash", "reverse_flash"], label: "Rivalry: Flash vs. Reverse-Flash", pts: 3 },
+      { pair: ["wonder_woman", "sinestro"], label: "Rivalry: Wonder Woman vs. Sinestro", pts: 3 },
+      { pair: ["green_lantern", "sinestro"], label: "Rivalry: Green Lantern vs. Sinestro", pts: 3 },
+      { pair: ["shazam", "black_adam"], label: "Rivalry: Shazam vs. Black Adam", pts: 3 },
+      { pair: ["spider_man", "venom"], label: "Rivalry: Spider-Man vs. Venom", pts: 3 },
+      { pair: ["spider_man", "green_goblin"], label: "Rivalry: Spider-Man vs. Green Goblin", pts: 3 },
+      { pair: ["daredevil", "kingpin"], label: "Rivalry: Daredevil vs. Kingpin", pts: 3 },
+      { pair: ["daredevil", "bullseye"], label: "Rivalry: Daredevil vs. Bullseye", pts: 3 },
+      { pair: ["wolverine", "magneto"], label: "Rivalry: Wolverine vs. Magneto", pts: 3 },
+      { pair: ["iron_man", "doctor_doom"], label: "Rivalry: Iron Man vs. Doctor Doom", pts: 3 },
+      { pair: ["thor", "thanos"], label: "Rivalry: Thor vs. Thanos", pts: 3 },
+      { pair: ["hulk", "thanos"], label: "Rivalry: Hulk vs. Thanos", pts: 3 },
+      { pair: ["captain_marvel", "thanos"], label: "Rivalry: Captain Marvel vs. Thanos", pts: 3 }
+    ];
+
     const BOSSES = [
       {
         id: "loki",
@@ -465,6 +483,10 @@
         difficulty: "Stage 1 • Tactical",
         targetRating: 74,
         baseDamage: 16,
+        weakness: {
+          trait: "combat",
+          note: "Direct melee pressure shatters Loki's illusions (+10 bonus edge when CMB ≥ 75)"
+        },
         rounds: [
           { trait: "intelligence", bossStat: 82, prompt: "Illusion Labyrinth: Sees through astral duplicates" },
           { trait: "combat", bossStat: 72, prompt: "Scepter Duel: Close-quarters blade exchange" },
@@ -479,6 +501,10 @@
         difficulty: "Stage 2 • Tech",
         targetRating: 81,
         baseDamage: 20,
+        weakness: {
+          trait: "energy",
+          note: "High-output blasts overload Ultron's chassis (+10 bonus edge when ENG ≥ 75)"
+        },
         rounds: [
           { trait: "intelligence", bossStat: 88, prompt: "Net-Core Firewall: Hacks Ultron's hive network" },
           { trait: "speed", bossStat: 78, prompt: "Sentry Swarm: Intercepts airborne drones" },
@@ -493,6 +519,10 @@
         difficulty: "Stage 3 • Warlord",
         targetRating: 88,
         baseDamage: 25,
+        weakness: {
+          trait: "energy",
+          note: "Cosmic & arcane surges disrupt Gauntlet focus (+10 bonus edge when ENG ≥ 75)"
+        },
         rounds: [
           { trait: "combat", bossStat: 90, prompt: "Titan Vanguard: Matches double-edged blade mastery" },
           { trait: "strength", bossStat: 92, prompt: "Gauntlet Grip: Pries open the Infinity Gauntlet" },
@@ -507,6 +537,10 @@
         difficulty: "Stage 4 • New God",
         targetRating: 92,
         baseDamage: 30,
+        weakness: {
+          trait: "intelligence",
+          note: "Outsmarting Apokoliptian tactics counters Omega locks (+10 bonus edge when INT ≥ 75)"
+        },
         rounds: [
           { trait: "speed", bossStat: 86, prompt: "Omega Beam Evasion: Outruns zigzagging laser locks" },
           { trait: "durability", bossStat: 95, prompt: "Apokoliptian Strike: Tanks a direct Omega Sanction hit" },
@@ -521,6 +555,10 @@
         difficulty: "Stage 5 • Cosmic Entity",
         targetRating: 95,
         baseDamage: 36,
+        weakness: {
+          trait: "intelligence",
+          note: "Precision tech & cosmic countermeasures destabilize siphons (+10 bonus edge when INT ≥ 75)"
+        },
         rounds: [
           { trait: "intelligence", bossStat: 94, prompt: "Ultimate Nullifier: Calibrates cosmic weapon schematics" },
           { trait: "energy", bossStat: 98, prompt: "Power Cosmic Clash: Matches planetary siphon beams" },
@@ -1098,7 +1136,7 @@
     }
 
     // ==========================================
-    // 8. SCORING, SINGLE BOSS & 5-BOSS GAUNTLET
+    // 8. SCORING, RIVALRIES & BOSS WEAKNESSES
     // ==========================================
     function calculateBaseOvr() {
       const weights = ARCHETYPES[state.archetype].weights;
@@ -1142,6 +1180,14 @@
         bonusPoints += 3;
       }
 
+      const draftedIds = new Set(entries.map(e => e.character.id));
+      RIVALRIES.forEach(riv => {
+        if (draftedIds.has(riv.pair[0]) && draftedIds.has(riv.pair[1])) {
+          bonuses.push({ label: riv.label, pts: riv.pts });
+          bonusPoints += riv.pts;
+        }
+      });
+
       return { bonuses, bonusPoints };
     }
 
@@ -1167,22 +1213,42 @@
       runBossSimulation(bossId);
     }
 
+    function getWeaknessBonus(boss) {
+      if (!boss.weakness || !state.slots[boss.weakness.trait]) {
+        return { exploited: false, edgeBonus: 0, dmgReduction: 0 };
+      }
+      const val = state.slots[boss.weakness.trait].value;
+      const exploited = val >= 75;
+      return {
+        exploited,
+        statVal: val,
+        edgeBonus: exploited ? 10 : 0,
+        dmgReduction: exploited ? 0.25 : 0
+      };
+    }
+
     function evaluateSingleEncounter(boss, finalOvr) {
       let roundsWon = 0;
       let totalEdge = 0;
+      const weaknessInfo = getWeaknessBonus(boss);
+      const weaknessTraitMeta = boss.weakness ? TRAITS.find(t => t.key === boss.weakness.trait) : null;
 
       const details = boss.rounds.map(r => {
         const traitMeta = TRAITS.find(t => t.key === r.trait);
         const drafted = state.slots[r.trait];
         const heroVal = drafted.value;
-        const diff = heroVal - r.bossStat;
+        const isWeaknessRound = boss.weakness && r.trait === boss.weakness.trait && weaknessInfo.exploited;
+        const effectiveHeroVal = isWeaknessRound ? heroVal + 10 : heroVal;
+        const diff = effectiveHeroVal - r.bossStat;
         totalEdge += diff;
-        const wonRound = heroVal >= r.bossStat;
+        const wonRound = effectiveHeroVal >= r.bossStat;
         if (wonRound) roundsWon++;
         return {
           traitMeta,
           draftedName: drafted.character.name,
           heroVal,
+          effectiveHeroVal,
+          isWeaknessRound,
           bossStat: r.bossStat,
           diff,
           wonRound,
@@ -1192,7 +1258,7 @@
 
       const compositeScore = finalOvr + Math.round(totalEdge * 0.25);
       const victory = roundsWon >= 2 && compositeScore >= boss.targetRating;
-      return { roundsWon, totalEdge, victory, details };
+      return { roundsWon, totalEdge, victory, details, weaknessInfo, weaknessTraitMeta };
     }
 
     function runBossSimulation(bossId) {
@@ -1213,17 +1279,18 @@
         `;
       }).join("");
 
-      const { roundsWon, totalEdge, victory, details } = evaluateSingleEncounter(boss, finalOvr);
+      const { roundsWon, totalEdge, victory, details, weaknessInfo, weaknessTraitMeta } = evaluateSingleEncounter(boss, finalOvr);
 
       const roundLogsHtml = details.map((d, index) => `
         <div class="p-3 rounded-lg bg-slate-900 border ${d.wonRound ? 'border-emerald-500/30' : 'border-rose-500/30'} flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <span class="text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">Round ${index + 1} • ${d.traitMeta.short}</span>
+              ${d.isWeaknessRound ? '<span class="text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">WEAKNESS +10</span>' : ''}
               <span class="font-bold text-slate-100">${d.prompt}</span>
             </div>
             <p class="text-[11px] text-slate-400 mt-1">
-              Your <strong class="text-slate-200">${d.draftedName}</strong> ${d.traitMeta.label} (${d.heroVal}) vs. ${boss.name} (${d.bossStat})
+              Your <strong class="text-slate-200">${d.draftedName}</strong> ${d.traitMeta.label} (${d.heroVal}${d.isWeaknessRound ? ` → ${d.effectiveHeroVal}` : ''}) vs. ${boss.name} (${d.bossStat})
             </p>
           </div>
           <div class="shrink-0 text-right">
@@ -1249,6 +1316,20 @@
         loadStorageStats();
       }
 
+      const weaknessBoxHtml = weaknessTraitMeta ? `
+        <div class="mt-3 p-2.5 rounded-lg border ${
+          weaknessInfo.exploited
+            ? 'bg-amber-950/35 border-amber-500/40 text-amber-200'
+            : 'bg-slate-900 border-slate-800 text-slate-400'
+        }">
+          <div class="flex items-center justify-between text-[10px] font-black uppercase tracking-wider">
+            <span>Weakness: ${weaknessTraitMeta.label} (${weaknessTraitMeta.short} ≥ 75)</span>
+            <span>${weaknessInfo.exploited ? 'EXPLOITED ✓' : `Your ${weaknessTraitMeta.short}: ${weaknessInfo.statVal}`}</span>
+          </div>
+          <p class="text-[11px] mt-1 leading-snug">${boss.weakness.note}</p>
+        </div>
+      ` : '';
+
       document.getElementById("boss-profile-card").innerHTML = `
         <div>
           <div class="flex items-center justify-between">
@@ -1257,6 +1338,7 @@
           </div>
           <h4 class="text-2xl font-black text-white mt-1">${boss.name}</h4>
           <p class="text-xs text-slate-400">${boss.title}</p>
+          ${weaknessBoxHtml}
         </div>
 
         <div class="mt-4 pt-3 border-t border-slate-800 space-y-1.5 text-xs">
@@ -1291,10 +1373,11 @@
       const finalOvr = parseInt(document.getElementById("final-ovr").textContent, 10);
       const durabilityStat = state.slots.durability ? state.slots.durability.value : 50;
 
-      const mitigationFactor = Math.max(0.65, 1 - (durabilityStat / 100) * 0.35);
+      const baseMitigation = Math.max(0.65, 1 - (durabilityStat / 100) * 0.35);
       const maxHp = 100;
       let currentHp = maxHp;
       let bossesDefeated = 0;
+      let weaknessesHit = 0;
       let fallenAtBoss = null;
 
       const stageCards = BOSSES.map((boss, idx) => {
@@ -1311,19 +1394,22 @@
           `;
         }
 
-        const { roundsWon, victory } = evaluateSingleEncounter(boss, finalOvr);
+        const { roundsWon, victory, weaknessInfo, weaknessTraitMeta } = evaluateSingleEncounter(boss, finalOvr);
+        if (weaknessInfo.exploited) weaknessesHit++;
+        const stageMitigation = Math.max(0.5, baseMitigation * (1 - weaknessInfo.dmgReduction));
+
         let hpDeltaText = "";
 
         if (victory) {
           bossesDefeated++;
-          const chipLoss = roundsWon < 3 ? Math.round(boss.baseDamage * 0.35 * mitigationFactor) : 0;
+          const chipLoss = roundsWon < 3 ? Math.round(boss.baseDamage * 0.35 * stageMitigation) : 0;
           const healGain = idx < BOSSES.length - 1 ? 15 : 0;
           currentHp = Math.min(maxHp, currentHp - chipLoss + healGain);
           hpDeltaText = chipLoss > 0
             ? `-${chipLoss} dmg${healGain > 0 ? ` / +${healGain} heal` : ''}`
             : (healGain > 0 ? `+${healGain} recovery` : 'Clean sweep');
         } else {
-          const rawLoss = Math.round(boss.baseDamage * (1.25 - roundsWon * 0.25) * mitigationFactor);
+          const rawLoss = Math.round(boss.baseDamage * (1.25 - roundsWon * 0.25) * stageMitigation);
           currentHp = Math.max(0, currentHp - rawLoss);
           hpDeltaText = `-${rawLoss} HP`;
           if (currentHp <= 0 && !fallenAtBoss) {
@@ -1341,7 +1427,8 @@
                 </span>
               </div>
               <h5 class="text-sm font-black text-white mt-1">${boss.name}</h5>
-              <p class="text-[11px] text-slate-400 mt-0.5">Clashes: <strong class="text-slate-200">${roundsWon}/3</strong></p>
+              ${weaknessTraitMeta ? `<p class="text-[10px] font-bold ${weaknessInfo.exploited ? 'text-amber-300' : 'text-slate-500'} mt-0.5">Weak: ${weaknessTraitMeta.short} ${weaknessInfo.exploited ? '(Hit!)' : ''}</p>` : ''}
+              <p class="text-[11px] text-slate-400 mt-1">Clashes: <strong class="text-slate-200">${roundsWon}/3</strong></p>
               <p class="text-[11px] font-semibold ${victory ? 'text-emerald-300' : 'text-rose-300'} mt-1">${hpDeltaText}</p>
             </div>
 
@@ -1362,7 +1449,7 @@
 
       document.getElementById("gauntlet-hp-text").textContent = `${currentHp} / ${maxHp} HP`;
       document.getElementById("gauntlet-durability-note").textContent =
-        `Drafted Durability (${durabilityStat}) reduces incoming boss damage by ${Math.round((1 - mitigationFactor) * 100)}%. +15 HP patch between cleared stages.`;
+        `Durability (${durabilityStat}) reduces incoming damage by ${Math.round((1 - baseMitigation) * 100)}%; exploiting a boss weakness cuts that boss's damage by an extra 25%.`;
 
       document.getElementById("gauntlet-stages").innerHTML = stageCards.join("");
 
@@ -1378,6 +1465,7 @@
         bossesDefeated,
         totalBosses: BOSSES.length,
         remainingHp: currentHp,
+        weaknessesHit,
         summaryLabel
       };
 
@@ -1390,8 +1478,8 @@
           : 'bg-slate-950/90 border-slate-800 text-slate-300'
       }`;
       outcomeBanner.innerHTML = champion
-        ? `<div><strong class="text-sm text-emerald-300 block">🏆 GAUNTLET CHAMPION!</strong>Your hero conquered Loki, Ultron, Thanos, Darkseid, and Galactus back-to-back with ${currentHp} HP left!</div>`
-        : `<div><strong class="text-sm text-white block">Gauntlet Run Complete: ${summaryLabel}</strong>High-durability and balanced multi-stat builds last deepest into Stages 4 and 5.</div>`;
+        ? `<div><strong class="text-sm text-emerald-300 block">🏆 GAUNTLET CHAMPION!</strong>Conquered all 5 bosses with ${currentHp} HP remaining (exploited ${weaknessesHit}/5 boss weaknesses).</div>`
+        : `<div><strong class="text-sm text-white block">Gauntlet Run Complete: ${summaryLabel}</strong>Boss weaknesses exploited: <strong>${weaknessesHit}/5</strong>.</div>`;
     }
 
     function syncSavedBuildOutcome() {
@@ -1426,8 +1514,8 @@
 
       const synergyContainer = document.getElementById("synergy-list");
       synergyContainer.innerHTML = bonuses.length > 0
-        ? bonuses.map(b => `<div class="px-3 py-1.5 rounded-lg bg-emerald-950/50 border border-emerald-500/30 text-emerald-300 flex justify-between"><span>${b.label}</span><strong>+${b.pts} OVR</strong></div>`).join("")
-        : `<div class="px-3 py-2 rounded-lg bg-slate-950/60 border border-slate-800 text-slate-400">No bonus synergies triggered this run.</div>`;
+        ? bonuses.map(b => `<div class="px-3 py-1.5 rounded-lg bg-emerald-950/50 border border-emerald-500/30 text-emerald-300 flex justify-between gap-2"><span>${b.label}</span><strong class="shrink-0">+${b.pts} OVR</strong></div>`).join("")
+        : `<div class="px-3 py-2 rounded-lg bg-slate-950/60 border border-slate-800 text-slate-400">No bonus synergies or rivalries triggered this run.</div>`;
 
       document.getElementById("results-panel").classList.remove("hidden");
 
