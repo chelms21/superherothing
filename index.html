@@ -327,55 +327,80 @@
     // 1. EXPANDED 40-CHARACTER JSON ROSTER
     // ==========================================
     const ROSTER = [
-      // STREET (12)
+      // STREET (19)
       { id: "batman", name: "Batman", universe: "DC", alignment: "Hero", rarity: "Street", accentColor: "#475569", stats: { strength: 42, speed: 48, intelligence: 99, durability: 52, energy: 25, combat: 98 } },
       { id: "nightwing", name: "Nightwing", universe: "DC", alignment: "Hero", rarity: "Street", accentColor: "#0284c7", stats: { strength: 40, speed: 56, intelligence: 86, durability: 48, energy: 18, combat: 95 } },
       { id: "green_arrow", name: "Green Arrow", universe: "DC", alignment: "Hero", rarity: "Street", accentColor: "#16a34a", stats: { strength: 36, speed: 46, intelligence: 82, durability: 44, energy: 30, combat: 90 } },
       { id: "catwoman", name: "Catwoman", universe: "DC", alignment: "Anti-Hero", rarity: "Street", accentColor: "#7c3aed", stats: { strength: 34, speed: 58, intelligence: 80, durability: 40, energy: 12, combat: 88 } },
       { id: "the_joker", name: "The Joker", universe: "DC", alignment: "Villain", rarity: "Street", accentColor: "#9333ea", stats: { strength: 30, speed: 38, intelligence: 94, durability: 45, energy: 22, combat: 64 } },
       { id: "harley_quinn", name: "Harley Quinn", universe: "DC", alignment: "Anti-Hero", rarity: "Street", accentColor: "#e11d48", stats: { strength: 38, speed: 52, intelligence: 74, durability: 46, energy: 14, combat: 83 } },
+      { id: "red_hood", name: "Red Hood", universe: "DC", alignment: "Anti-Hero", rarity: "Street", accentColor: "#dc2626", stats: { strength: 45, speed: 52, intelligence: 84, durability: 54, energy: 20, combat: 94 } },
+      { id: "peacemaker", name: "Peacemaker", universe: "DC", alignment: "Anti-Hero", rarity: "Street", accentColor: "#0ea5e9", stats: { strength: 46, speed: 44, intelligence: 68, durability: 58, energy: 18, combat: 87 } },
+      { id: "batgirl", name: "Batgirl", universe: "DC", alignment: "Hero", rarity: "Street", accentColor: "#7e22ce", stats: { strength: 38, speed: 54, intelligence: 91, durability: 46, energy: 18, combat: 91 } },
+      { id: "deathstroke_jr_none", name: "Robin", universe: "DC", alignment: "Hero", rarity: "Street", accentColor: "#15803d", stats: { strength: 37, speed: 55, intelligence: 84, durability: 45, energy: 16, combat: 90 } },
       { id: "daredevil", name: "Daredevil", universe: "Marvel", alignment: "Hero", rarity: "Street", accentColor: "#b91c1c", stats: { strength: 41, speed: 55, intelligence: 81, durability: 50, energy: 15, combat: 96 } },
       { id: "black_widow", name: "Black Widow", universe: "Marvel", alignment: "Hero", rarity: "Street", accentColor: "#dc2626", stats: { strength: 36, speed: 50, intelligence: 85, durability: 44, energy: 24, combat: 94 } },
       { id: "hawkeye", name: "Hawkeye", universe: "Marvel", alignment: "Hero", rarity: "Street", accentColor: "#6d28d9", stats: { strength: 35, speed: 45, intelligence: 76, durability: 42, energy: 28, combat: 89 } },
       { id: "shang_chi", name: "Shang-Chi", universe: "Marvel", alignment: "Hero", rarity: "Street", accentColor: "#ea580c", stats: { strength: 44, speed: 58, intelligence: 75, durability: 50, energy: 35, combat: 99 } },
       { id: "the_punisher", name: "The Punisher", universe: "Marvel", alignment: "Anti-Hero", rarity: "Street", accentColor: "#334155", stats: { strength: 45, speed: 42, intelligence: 79, durability: 56, energy: 20, combat: 91 } },
       { id: "kingpin", name: "Kingpin", universe: "Marvel", alignment: "Villain", rarity: "Street", accentColor: "#64748b", stats: { strength: 62, speed: 30, intelligence: 91, durability: 64, energy: 10, combat: 82 } },
+      { id: "moon_knight", name: "Moon Knight", universe: "Marvel", alignment: "Hero", rarity: "Street", accentColor: "#e2e8f0", stats: { strength: 44, speed: 50, intelligence: 78, durability: 60, energy: 22, combat: 92 } },
+      { id: "bullseye", name: "Bullseye", universe: "Marvel", alignment: "Villain", rarity: "Street", accentColor: "#475569", stats: { strength: 36, speed: 51, intelligence: 75, durability: 45, energy: 15, combat: 93 } },
+      { id: "iron_fist", name: "Iron Fist", universe: "Marvel", alignment: "Hero", rarity: "Street", accentColor: "#eab308", stats: { strength: 46, speed: 57, intelligence: 74, durability: 52, energy: 78, combat: 97 } },
 
-      // MID (12)
+      // MID (19)
       { id: "deathstroke", name: "Deathstroke", universe: "DC", alignment: "Villain", rarity: "Mid", accentColor: "#f97316", stats: { strength: 66, speed: 65, intelligence: 92, durability: 78, energy: 28, combat: 97 } },
       { id: "cyborg", name: "Cyborg", universe: "DC", alignment: "Hero", rarity: "Mid", accentColor: "#0ea5e9", stats: { strength: 80, speed: 68, intelligence: 93, durability: 82, energy: 84, combat: 66 } },
       { id: "aquaman", name: "Aquaman", universe: "DC", alignment: "Hero", rarity: "Mid", accentColor: "#0d9488", stats: { strength: 86, speed: 76, intelligence: 72, durability: 85, energy: 64, combat: 84 } },
       { id: "blue_beetle", name: "Blue Beetle", universe: "DC", alignment: "Hero", rarity: "Mid", accentColor: "#2563eb", stats: { strength: 75, speed: 78, intelligence: 80, durability: 81, energy: 85, combat: 68 } },
       { id: "bane", name: "Bane", universe: "DC", alignment: "Villain", rarity: "Mid", accentColor: "#15803d", stats: { strength: 74, speed: 46, intelligence: 90, durability: 72, energy: 15, combat: 92 } },
       { id: "lex_luthor", name: "Lex Luthor", universe: "DC", alignment: "Villain", rarity: "Mid", accentColor: "#65a30d", stats: { strength: 76, speed: 60, intelligence: 99, durability: 78, energy: 80, combat: 55 } },
+      { id: "starfire", name: "Starfire", universe: "DC", alignment: "Hero", rarity: "Mid", accentColor: "#f97316", stats: { strength: 82, speed: 82, intelligence: 70, durability: 84, energy: 88, combat: 76 } },
+      { id: "killer_croc", name: "Killer Croc", universe: "DC", alignment: "Villain", rarity: "Mid", accentColor: "#15803d", stats: { strength: 78, speed: 52, intelligence: 58, durability: 85, energy: 10, combat: 79 } },
+      { id: "beast_boy", name: "Beast Boy", universe: "DC", alignment: "Hero", rarity: "Mid", accentColor: "#22c55e", stats: { strength: 72, speed: 70, intelligence: 68, durability: 74, energy: 45, combat: 67 } },
       { id: "spider_man", name: "Spider-Man", universe: "Marvel", alignment: "Hero", rarity: "Mid", accentColor: "#e11d48", stats: { strength: 76, speed: 84, intelligence: 91, durability: 74, energy: 30, combat: 85 } },
       { id: "captain_america", name: "Captain America", universe: "Marvel", alignment: "Hero", rarity: "Mid", accentColor: "#1d4ed8", stats: { strength: 64, speed: 64, intelligence: 84, durability: 68, energy: 20, combat: 96 } },
       { id: "wolverine", name: "Wolverine", universe: "Marvel", alignment: "Hero", rarity: "Mid", accentColor: "#eab308", stats: { strength: 68, speed: 62, intelligence: 65, durability: 98, energy: 15, combat: 95 } },
       { id: "black_panther", name: "Black Panther", universe: "Marvel", alignment: "Hero", rarity: "Mid", accentColor: "#7e22ce", stats: { strength: 66, speed: 68, intelligence: 95, durability: 82, energy: 58, combat: 96 } },
       { id: "deadpool", name: "Deadpool", universe: "Marvel", alignment: "Anti-Hero", rarity: "Mid", accentColor: "#be123c", stats: { strength: 58, speed: 62, intelligence: 68, durability: 97, energy: 25, combat: 92 } },
       { id: "venom", name: "Venom", universe: "Marvel", alignment: "Anti-Hero", rarity: "Mid", accentColor: "#1e293b", stats: { strength: 85, speed: 76, intelligence: 64, durability: 86, energy: 32, combat: 78 } },
+      { id: "luke_cage", name: "Luke Cage", universe: "Marvel", alignment: "Hero", rarity: "Mid", accentColor: "#eab308", stats: { strength: 84, speed: 48, intelligence: 66, durability: 96, energy: 12, combat: 80 } },
+      { id: "green_goblin", name: "Green Goblin", universe: "Marvel", alignment: "Villain", rarity: "Mid", accentColor: "#16a34a", stats: { strength: 74, speed: 75, intelligence: 94, durability: 76, energy: 62, combat: 74 } },
+      { id: "colossus", name: "Colossus", universe: "Marvel", alignment: "Hero", rarity: "Mid", accentColor: "#64748b", stats: { strength: 90, speed: 46, intelligence: 70, durability: 95, energy: 10, combat: 75 } },
+      { id: "storm", name: "Storm", universe: "Marvel", alignment: "Hero", rarity: "Mid", accentColor: "#38bdf8", stats: { strength: 42, speed: 76, intelligence: 84, durability: 68, energy: 94, combat: 86 } },
 
-      // COSMIC (10)
+      // COSMIC (17)
       { id: "wonder_woman", name: "Wonder Woman", universe: "DC", alignment: "Hero", rarity: "Cosmic", accentColor: "#d97706", stats: { strength: 95, speed: 90, intelligence: 82, durability: 93, energy: 78, combat: 98 } },
       { id: "green_lantern", name: "Green Lantern", universe: "DC", alignment: "Hero", rarity: "Cosmic", accentColor: "#10b981", stats: { strength: 84, speed: 88, intelligence: 78, durability: 86, energy: 96, combat: 74 } },
       { id: "shazam", name: "Shazam", universe: "DC", alignment: "Hero", rarity: "Cosmic", accentColor: "#ef4444", stats: { strength: 96, speed: 94, intelligence: 74, durability: 94, energy: 88, combat: 70 } },
       { id: "black_adam", name: "Black Adam", universe: "DC", alignment: "Villain", rarity: "Cosmic", accentColor: "#ca8a04", stats: { strength: 96, speed: 93, intelligence: 80, durability: 94, energy: 89, combat: 86 } },
       { id: "sinestro", name: "Sinestro", universe: "DC", alignment: "Villain", rarity: "Cosmic", accentColor: "#facc15", stats: { strength: 82, speed: 86, intelligence: 88, durability: 84, energy: 95, combat: 83 } },
+      { id: "martian_manhunter", name: "Martian Manhunter", universe: "DC", alignment: "Hero", rarity: "Cosmic", accentColor: "#10b981", stats: { strength: 95, speed: 92, intelligence: 92, durability: 94, energy: 92, combat: 85 } },
+      { id: "lobo", name: "Lobo", universe: "DC", alignment: "Anti-Hero", rarity: "Cosmic", accentColor: "#38bdf8", stats: { strength: 96, speed: 84, intelligence: 74, durability: 98, energy: 68, combat: 91 } },
+      { id: "supergirl", name: "Supergirl", universe: "DC", alignment: "Hero", rarity: "Cosmic", accentColor: "#0284c7", stats: { strength: 98, speed: 97, intelligence: 80, durability: 97, energy: 90, combat: 76 } },
       { id: "thor", name: "Thor", universe: "Marvel", alignment: "Hero", rarity: "Cosmic", accentColor: "#3b82f6", stats: { strength: 97, speed: 86, intelligence: 74, durability: 96, energy: 95, combat: 90 } },
       { id: "hulk", name: "Hulk", universe: "Marvel", alignment: "Hero", rarity: "Cosmic", accentColor: "#22c55e", stats: { strength: 99, speed: 74, intelligence: 62, durability: 98, energy: 76, combat: 72 } },
       { id: "iron_man", name: "Iron Man", universe: "Marvel", alignment: "Hero", rarity: "Cosmic", accentColor: "#dc2626", stats: { strength: 82, speed: 84, intelligence: 98, durability: 84, energy: 90, combat: 76 } },
       { id: "magneto", name: "Magneto", universe: "Marvel", alignment: "Villain", rarity: "Cosmic", accentColor: "#9f1239", stats: { strength: 62, speed: 74, intelligence: 94, durability: 80, energy: 97, combat: 75 } },
       { id: "doctor_doom", name: "Doctor Doom", universe: "Marvel", alignment: "Villain", rarity: "Cosmic", accentColor: "#059669", stats: { strength: 78, speed: 72, intelligence: 99, durability: 88, energy: 94, combat: 85 } },
+      { id: "silver_surfer", name: "Silver Surfer", universe: "Marvel", alignment: "Hero", rarity: "Cosmic", accentColor: "#94a3b8", stats: { strength: 92, speed: 97, intelligence: 88, durability: 95, energy: 99, combat: 78 } },
+      { id: "galactus", name: "Galactus", universe: "Marvel", alignment: "Villain", rarity: "Cosmic", accentColor: "#9333ea", stats: { strength: 99, speed: 86, intelligence: 99, durability: 99, energy: 99, combat: 80 } },
+      { id: "captain_marvel", name: "Captain Marvel", universe: "Marvel", alignment: "Hero", rarity: "Cosmic", accentColor: "#eab308", stats: { strength: 94, speed: 94, intelligence: 78, durability: 93, energy: 95, combat: 84 } },
+      { id: "nova", name: "Nova", universe: "Marvel", alignment: "Hero", rarity: "Cosmic", accentColor: "#f59e0b", stats: { strength: 88, speed: 93, intelligence: 76, durability: 88, energy: 92, combat: 79 } },
 
-      // OMEGA (6)
+      // OMEGA (11)
       { id: "superman", name: "Superman", universe: "DC", alignment: "Hero", rarity: "Omega", accentColor: "#2563eb", stats: { strength: 99, speed: 98, intelligence: 82, durability: 98, energy: 92, combat: 78 } },
       { id: "the_flash", name: "The Flash", universe: "DC", alignment: "Hero", rarity: "Omega", accentColor: "#f97316", stats: { strength: 54, speed: 99, intelligence: 86, durability: 72, energy: 84, combat: 68 } },
       { id: "darkseid", name: "Darkseid", universe: "DC", alignment: "Villain", rarity: "Omega", accentColor: "#4338ca", stats: { strength: 99, speed: 85, intelligence: 95, durability: 99, energy: 98, combat: 88 } },
+      { id: "reverse_flash", name: "Reverse-Flash", universe: "DC", alignment: "Villain", rarity: "Omega", accentColor: "#facc15", stats: { strength: 58, speed: 99, intelligence: 94, durability: 76, energy: 88, combat: 77 } },
+      { id: "dr_manhattan", name: "Doctor Manhattan", universe: "DC", alignment: "Anti-Hero", rarity: "Omega", accentColor: "#38bdf8", stats: { strength: 95, speed: 99, intelligence: 100, durability: 100, energy: 100, combat: 65 } },
+      { id: "anti_monitor", name: "Anti-Monitor", universe: "DC", alignment: "Villain", rarity: "Omega", accentColor: "#a855f7", stats: { strength: 99, speed: 90, intelligence: 98, durability: 100, energy: 100, combat: 82 } },
       { id: "scarlet_witch", name: "Scarlet Witch", universe: "Marvel", alignment: "Anti-Hero", rarity: "Omega", accentColor: "#dc2626", stats: { strength: 35, speed: 58, intelligence: 76, durability: 60, energy: 99, combat: 62 } },
       { id: "doctor_strange", name: "Doctor Strange", universe: "Marvel", alignment: "Hero", rarity: "Omega", accentColor: "#0284c7", stats: { strength: 38, speed: 64, intelligence: 96, durability: 68, energy: 98, combat: 74 } },
-      { id: "thanos", name: "Thanos", universe: "Marvel", alignment: "Villain", rarity: "Omega", accentColor: "#7e22ce", stats: { strength: 98, speed: 80, intelligence: 96, durability: 98, energy: 95, combat: 91 } }
+      { id: "thanos", name: "Thanos", universe: "Marvel", alignment: "Villain", rarity: "Omega", accentColor: "#7e22ce", stats: { strength: 98, speed: 80, intelligence: 96, durability: 98, energy: 95, combat: 91 } },
+      { id: "phoenix", name: "Phoenix", universe: "Marvel", alignment: "Anti-Hero", rarity: "Omega", accentColor: "#ef4444", stats: { strength: 45, speed: 85, intelligence: 86, durability: 85, energy: 100, combat: 72 } },
+      { id: "franklin_richards", name: "Franklin Richards", universe: "Marvel", alignment: "Hero", rarity: "Omega", accentColor: "#6366f1", stats: { strength: 40, speed: 80, intelligence: 92, durability: 85, energy: 100, combat: 55 } }
     ];
-
     // ==========================================
     // 2. BOSS ROSTER (ORDERED FOR GAUNTLET)
     // ==========================================
