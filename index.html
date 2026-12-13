@@ -228,10 +228,10 @@
                 <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">
                   Post-Draft Encounter
                 </span>
-                <span id="encounter-mode-label" class="text-[11px] font-bold text-slate-400">Single Boss Clash</span>
+                <span id="encounter-mode-label" class="text-[11px] font-bold text-slate-400">Single Boss Clash • 3 Phases</span>
               </div>
               <h3 class="text-lg font-extrabold text-white mt-1">MULTIVERSE BOSS ARENA</h3>
-              <p class="text-xs text-slate-400">Exploit each boss's weakness trait and battle through single clashes or the 5-Boss Gauntlet.</p>
+              <p class="text-xs text-slate-400">Battle through 3 escalating boss phases, exploit each boss's weakness trait, and test your build in the 5-Boss Gauntlet.</p>
             </div>
 
             <!-- Mode Toggle + Boss Selector -->
@@ -251,7 +251,7 @@
             <div class="lg:col-span-8 bg-slate-950/90 border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between mb-3">
-                  <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Combat Simulation Log</span>
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-400">3-Phase Combat Simulation Log</span>
                   <span id="battle-verdict-pill" class="px-2.5 py-0.5 rounded text-xs font-extrabold uppercase tracking-wider"></span>
                 </div>
                 <div id="battle-rounds-log" class="space-y-2.5 text-xs"></div>
@@ -451,7 +451,7 @@
     ];
 
     // ==========================================
-    // 2. RIVALRIES & BOSSES (WITH WEAKNESSES)
+    // 2. RIVALRIES & BOSSES (WITH PHASES & WEAKNESSES)
     // ==========================================
     const RIVALRIES = [
       { pair: ["batman", "the_joker"], label: "Rivalry: Batman vs. The Joker", pts: 3 },
@@ -487,10 +487,10 @@
           trait: "combat",
           note: "Direct melee pressure shatters Loki's illusions (+10 bonus edge when CMB ≥ 75)"
         },
-        rounds: [
-          { trait: "intelligence", bossStat: 82, prompt: "Illusion Labyrinth: Sees through astral duplicates" },
-          { trait: "combat", bossStat: 72, prompt: "Scepter Duel: Close-quarters blade exchange" },
-          { trait: "energy", bossStat: 70, prompt: "Chitauri Portal Surge: Seals the dimensional rift" }
+        phases: [
+          { phase: "Phase 1 • Dominion (100–66% HP)", trait: "intelligence", bossStat: 82, prompt: "Illusion Labyrinth: Sees through astral duplicates" },
+          { phase: "Phase 2 • Escalation (66–33% HP)", trait: "combat", bossStat: 72, prompt: "Scepter Duel: Close-quarters blade exchange" },
+          { phase: "Phase 3 • Enrage (<33% HP)", trait: "energy", bossStat: 70, prompt: "Chitauri Portal Surge: Seals the dimensional rift" }
         ]
       },
       {
@@ -505,10 +505,10 @@
           trait: "energy",
           note: "High-output blasts overload Ultron's chassis (+10 bonus edge when ENG ≥ 75)"
         },
-        rounds: [
-          { trait: "intelligence", bossStat: 88, prompt: "Net-Core Firewall: Hacks Ultron's hive network" },
-          { trait: "speed", bossStat: 78, prompt: "Sentry Swarm: Intercepts airborne drones" },
-          { trait: "energy", bossStat: 82, prompt: "Vibranium Shell Breach: Overloads reactor core" }
+        phases: [
+          { phase: "Phase 1 • Dominion (100–66% HP)", trait: "intelligence", bossStat: 88, prompt: "Net-Core Firewall: Hacks Ultron's hive network" },
+          { phase: "Phase 2 • Escalation (66–33% HP)", trait: "speed", bossStat: 78, prompt: "Sentry Swarm: Intercepts airborne drones" },
+          { phase: "Phase 3 • Enrage (<33% HP)", trait: "energy", bossStat: 82, prompt: "Vibranium Shell Breach: Overloads reactor core" }
         ]
       },
       {
@@ -523,10 +523,10 @@
           trait: "energy",
           note: "Cosmic & arcane surges disrupt Gauntlet focus (+10 bonus edge when ENG ≥ 75)"
         },
-        rounds: [
-          { trait: "combat", bossStat: 90, prompt: "Titan Vanguard: Matches double-edged blade mastery" },
-          { trait: "strength", bossStat: 92, prompt: "Gauntlet Grip: Pries open the Infinity Gauntlet" },
-          { trait: "durability", bossStat: 88, prompt: "Power Stone Shockwave: Endures cosmic blast" }
+        phases: [
+          { phase: "Phase 1 • Dominion (100–66% HP)", trait: "combat", bossStat: 90, prompt: "Titan Vanguard: Matches double-edged blade mastery" },
+          { phase: "Phase 2 • Escalation (66–33% HP)", trait: "strength", bossStat: 92, prompt: "Gauntlet Grip: Pries open the Infinity Gauntlet" },
+          { phase: "Phase 3 • Enrage (<33% HP)", trait: "durability", bossStat: 88, prompt: "Power Stone Shockwave: Endures cosmic blast" }
         ]
       },
       {
@@ -541,10 +541,10 @@
           trait: "intelligence",
           note: "Outsmarting Apokoliptian tactics counters Omega locks (+10 bonus edge when INT ≥ 75)"
         },
-        rounds: [
-          { trait: "speed", bossStat: 86, prompt: "Omega Beam Evasion: Outruns zigzagging laser locks" },
-          { trait: "durability", bossStat: 95, prompt: "Apokoliptian Strike: Tanks a direct Omega Sanction hit" },
-          { trait: "strength", bossStat: 95, prompt: "Anti-Life Showdown: Shatters Darkseid's armor" }
+        phases: [
+          { phase: "Phase 1 • Dominion (100–66% HP)", trait: "speed", bossStat: 86, prompt: "Omega Beam Evasion: Outruns zigzagging laser locks" },
+          { phase: "Phase 2 • Escalation (66–33% HP)", trait: "durability", bossStat: 95, prompt: "Apokoliptian Strike: Tanks a direct Omega Sanction hit" },
+          { phase: "Phase 3 • Enrage (<33% HP)", trait: "strength", bossStat: 95, prompt: "Anti-Life Showdown: Shatters Darkseid's armor" }
         ]
       },
       {
@@ -559,10 +559,10 @@
           trait: "intelligence",
           note: "Precision tech & cosmic countermeasures destabilize siphons (+10 bonus edge when INT ≥ 75)"
         },
-        rounds: [
-          { trait: "intelligence", bossStat: 94, prompt: "Ultimate Nullifier: Calibrates cosmic weapon schematics" },
-          { trait: "energy", bossStat: 98, prompt: "Power Cosmic Clash: Matches planetary siphon beams" },
-          { trait: "speed", bossStat: 92, prompt: "Worldship Breach: Strikes before Earth's core drains" }
+        phases: [
+          { phase: "Phase 1 • Dominion (100–66% HP)", trait: "intelligence", bossStat: 94, prompt: "Ultimate Nullifier: Calibrates cosmic weapon schematics" },
+          { phase: "Phase 2 • Escalation (66–33% HP)", trait: "energy", bossStat: 98, prompt: "Power Cosmic Clash: Matches planetary siphon beams" },
+          { phase: "Phase 3 • Enrage (<33% HP)", trait: "speed", bossStat: 92, prompt: "Worldship Breach: Strikes before Earth's core drains" }
         ]
       }
     ];
@@ -837,7 +837,7 @@
         ? "px-3 py-1 text-xs font-bold rounded-md bg-amber-600 text-white transition"
         : "px-3 py-1 text-xs font-bold rounded-md text-slate-400 hover:text-white transition";
 
-      document.getElementById("encounter-mode-label").textContent = isGauntlet ? "5-Boss Survival Gauntlet" : "Single Boss Clash";
+      document.getElementById("encounter-mode-label").textContent = isGauntlet ? "5-Boss Survival Gauntlet" : "Single Boss Clash • 3 Phases";
       document.getElementById("single-boss-view").classList.toggle("hidden", isGauntlet);
       document.getElementById("gauntlet-view").classList.toggle("hidden", !isGauntlet);
       document.getElementById("boss-selector").classList.toggle("hidden", isGauntlet);
@@ -1136,7 +1136,7 @@
     }
 
     // ==========================================
-    // 8. SCORING, RIVALRIES & BOSS WEAKNESSES
+    // 8. SCORING, RIVALRIES & BOSS PHASES / WEAKNESSES
     // ==========================================
     function calculateBaseOvr() {
       const weights = ARCHETYPES[state.archetype].weights;
@@ -1215,7 +1215,7 @@
 
     function getWeaknessBonus(boss) {
       if (!boss.weakness || !state.slots[boss.weakness.trait]) {
-        return { exploited: false, edgeBonus: 0, dmgReduction: 0 };
+        return { exploited: false, statVal: 0, edgeBonus: 0, dmgReduction: 0 };
       }
       const val = state.slots[boss.weakness.trait].value;
       const exploited = val >= 75;
@@ -1233,26 +1233,28 @@
       const weaknessInfo = getWeaknessBonus(boss);
       const weaknessTraitMeta = boss.weakness ? TRAITS.find(t => t.key === boss.weakness.trait) : null;
 
-      const details = boss.rounds.map(r => {
-        const traitMeta = TRAITS.find(t => t.key === r.trait);
-        const drafted = state.slots[r.trait];
+      const details = boss.phases.map((p, idx) => {
+        const traitMeta = TRAITS.find(t => t.key === p.trait);
+        const drafted = state.slots[p.trait];
         const heroVal = drafted.value;
-        const isWeaknessRound = boss.weakness && r.trait === boss.weakness.trait && weaknessInfo.exploited;
-        const effectiveHeroVal = isWeaknessRound ? heroVal + 10 : heroVal;
-        const diff = effectiveHeroVal - r.bossStat;
+        const isWeaknessPhase = boss.weakness && p.trait === boss.weakness.trait && weaknessInfo.exploited;
+        const effectiveHeroVal = isWeaknessPhase ? heroVal + 10 : heroVal;
+        const diff = effectiveHeroVal - p.bossStat;
         totalEdge += diff;
-        const wonRound = effectiveHeroVal >= r.bossStat;
+        const wonRound = effectiveHeroVal >= p.bossStat;
         if (wonRound) roundsWon++;
         return {
+          phaseNumber: idx + 1,
+          phaseName: p.phase,
           traitMeta,
           draftedName: drafted.character.name,
           heroVal,
           effectiveHeroVal,
-          isWeaknessRound,
-          bossStat: r.bossStat,
+          isWeaknessPhase,
+          bossStat: p.bossStat,
           diff,
           wonRound,
-          prompt: r.prompt
+          prompt: p.prompt
         };
       });
 
@@ -1281,16 +1283,17 @@
 
       const { roundsWon, totalEdge, victory, details, weaknessInfo, weaknessTraitMeta } = evaluateSingleEncounter(boss, finalOvr);
 
-      const roundLogsHtml = details.map((d, index) => `
+      const roundLogsHtml = details.map(d => `
         <div class="p-3 rounded-lg bg-slate-900 border ${d.wonRound ? 'border-emerald-500/30' : 'border-rose-500/30'} flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">Round ${index + 1} • ${d.traitMeta.short}</span>
-              ${d.isWeaknessRound ? '<span class="text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">WEAKNESS +10</span>' : ''}
-              <span class="font-bold text-slate-100">${d.prompt}</span>
+              <span class="text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">${d.phaseName}</span>
+              <span class="text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${d.traitMeta.short}</span>
+              ${d.isWeaknessPhase ? '<span class="text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">WEAKNESS +10</span>' : ''}
             </div>
+            <div class="font-bold text-slate-100 mt-1">${d.prompt}</div>
             <p class="text-[11px] text-slate-400 mt-1">
-              Your <strong class="text-slate-200">${d.draftedName}</strong> ${d.traitMeta.label} (${d.heroVal}${d.isWeaknessRound ? ` → ${d.effectiveHeroVal}` : ''}) vs. ${boss.name} (${d.bossStat})
+              Your <strong class="text-slate-200">${d.draftedName}</strong> ${d.traitMeta.label} (${d.heroVal}${d.isWeaknessPhase ? ` → ${d.effectiveHeroVal}` : ''}) vs. ${boss.name} (${d.bossStat})
             </p>
           </div>
           <div class="shrink-0 text-right">
@@ -1347,7 +1350,7 @@
             <strong class="text-white">${finalOvr}</strong>
           </div>
           <div class="flex justify-between">
-            <span class="text-slate-400">Clashes Won:</span>
+            <span class="text-slate-400">Phases Cleared:</span>
             <strong class="${roundsWon >= 2 ? 'text-emerald-400' : 'text-rose-400'}">${roundsWon} / 3</strong>
           </div>
           <div class="flex justify-between">
@@ -1365,8 +1368,8 @@
 
       document.getElementById("battle-rounds-log").innerHTML = roundLogsHtml;
       document.getElementById("battle-summary-bar").innerHTML = victory
-        ? `<span class="text-emerald-300 font-semibold">Your hero neutralized ${boss.name} across ${roundsWon}/3 phases!</span>`
-        : `<span class="text-rose-300 font-semibold">${boss.name} exploited your lower traits. Try the 5-Boss Gauntlet tab next!</span>`;
+        ? `<span class="text-emerald-300 font-semibold">Your hero cleared ${roundsWon}/3 phases and broke ${boss.name}!</span>`
+        : `<span class="text-rose-300 font-semibold">${boss.name} held strong across the 3 phases. Try another boss or the 5-Boss Gauntlet tab!</span>`;
     }
 
     function runGauntletSimulation() {
@@ -1428,7 +1431,7 @@
               </div>
               <h5 class="text-sm font-black text-white mt-1">${boss.name}</h5>
               ${weaknessTraitMeta ? `<p class="text-[10px] font-bold ${weaknessInfo.exploited ? 'text-amber-300' : 'text-slate-500'} mt-0.5">Weak: ${weaknessTraitMeta.short} ${weaknessInfo.exploited ? '(Hit!)' : ''}</p>` : ''}
-              <p class="text-[11px] text-slate-400 mt-1">Clashes: <strong class="text-slate-200">${roundsWon}/3</strong></p>
+              <p class="text-[11px] text-slate-400 mt-1">Phases: <strong class="text-slate-200">${roundsWon}/3</strong></p>
               <p class="text-[11px] font-semibold ${victory ? 'text-emerald-300' : 'text-rose-300'} mt-1">${hpDeltaText}</p>
             </div>
 
