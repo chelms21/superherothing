@@ -41,8 +41,13 @@
         </h1>
       </div>
 
-      <!-- Primary View Tabs -->
+      <!-- Primary View Tabs & Roster Button -->
       <div class="flex flex-wrap items-center gap-2.5">
+        <button onclick="openRosterModal()" id="btn-open-roster" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-200 transition flex items-center gap-1.5">
+          <span>Roster</span>
+          <span id="roster-count-badge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">66</span>
+        </button>
+
         <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800">
           <button onclick="switchView('arena')" id="tab-arena" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-indigo-600 text-white transition">
             Draft Arena
@@ -54,6 +59,14 @@
         </div>
       </div>
     </header>
+
+    <!-- Startup Roster Validation Banner (shown only if issues are detected) -->
+    <div id="roster-validation-banner" class="hidden mt-4 px-4 py-3 rounded-xl bg-amber-950/50 border border-amber-500/40 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2">
+      <div id="roster-validation-summary" class="font-semibold"></div>
+      <button onclick="document.getElementById('roster-validation-banner').classList.add('hidden')" class="text-[11px] font-bold text-amber-300 hover:text-white underline">
+        Dismiss
+      </button>
+    </div>
 
     <!-- ========================================== -->
     <!-- VIEW 1: DRAFT ARENA & BOSS SIMULATOR       -->
@@ -250,7 +263,6 @@
 
           <!-- 5-BOSS GAUNTLET SURVIVAL VIEW -->
           <div id="gauntlet-view" class="hidden mt-5 space-y-4">
-            <!-- Hero Health & Gauntlet Status Banner -->
             <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
               <div class="flex-1 min-w-[220px]">
                 <div class="flex items-center justify-between text-xs mb-1.5">
@@ -270,10 +282,8 @@
               </div>
             </div>
 
-            <!-- 5 Sequential Boss Stage Cards -->
             <div id="gauntlet-stages" class="grid grid-cols-1 md:grid-cols-5 gap-3"></div>
 
-            <!-- Gauntlet Outcome Summary -->
             <div id="gauntlet-outcome-banner" class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2"></div>
           </div>
         </div>
@@ -322,9 +332,50 @@
     </div>
   </div>
 
+  <!-- ========================================== -->
+  <!-- ROSTER VIEWER MODAL                        -->
+  <!-- ========================================== -->
+  <div id="roster-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="handleRosterBackdropClick(event)">
+    <div class="w-full max-w-4xl max-h-[86vh] bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-white">Multiverse Roster Index</h2>
+          <p id="roster-modal-subtitle" class="text-xs text-slate-400 mt-0.5">Showing 66 characters across Street, Mid, Cosmic, and Omega tiers.</p>
+        </div>
+        <button onclick="closeRosterModal()" aria-label="Close Roster Modal" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-bold text-sm flex items-center justify-center transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Filters -->
+      <div class="px-5 py-3 bg-slate-950/60 border-b border-slate-800/80 flex flex-wrap items-center gap-2.5">
+        <input id="roster-search" type="text" oninput="renderRosterModal()" placeholder="Search character name..."
+          class="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-medium text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+
+        <select id="roster-filter-universe" onchange="renderRosterModal()" class="bg-slate-900 border border-slate-700 text-xs font-semibold rounded-lg px-3 py-1.5 text-slate-200 focus:outline-none focus:border-indigo-500">
+          <option value="ALL">All Universes</option>
+          <option value="Marvel">Marvel</option>
+          <option value="DC">DC</option>
+        </select>
+
+        <select id="roster-filter-rarity" onchange="renderRosterModal()" class="bg-slate-900 border border-slate-700 text-xs font-semibold rounded-lg px-3 py-1.5 text-slate-200 focus:outline-none focus:border-indigo-500">
+          <option value="ALL">All Rarities</option>
+          <option value="Street">Street</option>
+          <option value="Mid">Mid</option>
+          <option value="Cosmic">Cosmic</option>
+          <option value="Omega">Omega</option>
+        </select>
+      </div>
+
+      <!-- Modal Grid -->
+      <div id="roster-modal-grid" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </div>
+  </div>
+
   <script>
     // ==========================================
-    // 1. EXPANDED 66-CHARACTER JSON ROSTER
+    // 1. 66-CHARACTER JSON ROSTER
     // ==========================================
     const ROSTER = [
       // STREET (19)
@@ -518,6 +569,9 @@
     };
 
     const RARITY_WEIGHTS = { Street: 35, Mid: 35, Cosmic: 20, Omega: 10 };
+    const VALID_UNIVERSES = new Set(["Marvel", "DC"]);
+    const VALID_ALIGNMENTS = new Set(["Hero", "Villain", "Anti-Hero"]);
+    const VALID_RARITIES = new Set(["Street", "Mid", "Cosmic", "Omega"]);
     const HOF_STORAGE_KEY = "sb_hall_of_fame_v1";
 
     // ==========================================
@@ -525,7 +579,7 @@
     // ==========================================
     let state = {
       activeView: "arena",
-      encounterTab: "single", // 'single' | 'gauntlet'
+      encounterTab: "single",
       mode: "freeplay",
       universe: "ALL",
       archetype: "avenger",
@@ -566,9 +620,151 @@
     }
 
     // ==========================================
-    // 5. NAVIGATION & INITIALIZATION
+    // 5. STARTUP ROSTER VALIDATION & MODAL
+    // ==========================================
+    function validateRoster() {
+      const issues = [];
+      const seenIds = new Set();
+      const traitKeys = TRAITS.map(t => t.key);
+
+      if (!Array.isArray(ROSTER) || ROSTER.length === 0) {
+        issues.push("ROSTER is empty or not an array.");
+        return issues;
+      }
+
+      ROSTER.forEach((char, idx) => {
+        const label = char && typeof char.name === "string" && char.name.trim() ? char.name : `Entry #${idx + 1}`;
+        if (!char || typeof char !== "object") {
+          issues.push(`${label}: Invalid entry object.`);
+          return;
+        }
+        if (!char.id || typeof char.id !== "string") {
+          issues.push(`${label}: Missing or invalid string 'id'.`);
+        } else if (seenIds.has(char.id)) {
+          issues.push(`${label}: Duplicate 'id' ("${char.id}").`);
+        } else {
+          seenIds.add(char.id);
+        }
+
+        if (!char.name || typeof char.name !== "string") issues.push(`Entry #${idx + 1}: Missing 'name'.`);
+        if (!VALID_UNIVERSES.has(char.universe)) issues.push(`${label}: Invalid universe "${char.universe}".`);
+        if (!VALID_ALIGNMENTS.has(char.alignment)) issues.push(`${label}: Invalid alignment "${char.alignment}".`);
+        if (!VALID_RARITIES.has(char.rarity)) issues.push(`${label}: Invalid rarity "${char.rarity}".`);
+        if (!char.accentColor || typeof char.accentColor !== "string") issues.push(`${label}: Missing 'accentColor'.`);
+
+        if (!char.stats || typeof char.stats !== "object") {
+          issues.push(`${label}: Missing 'stats' object.`);
+        } else {
+          traitKeys.forEach(key => {
+            const val = char.stats[key];
+            if (typeof val !== "number" || Number.isNaN(val) || val < 0 || val > 100) {
+              issues.push(`${label}: Invalid stat '${key}' (${val}).`);
+            }
+          });
+        }
+      });
+
+      if (issues.length > 0) {
+        console.warn("[ROSTER Validation Warnings]", issues);
+        const banner = document.getElementById("roster-validation-banner");
+        const summary = document.getElementById("roster-validation-summary");
+        summary.textContent = `Roster Validation Warning: ${issues.length} issue(s) found (${issues[0]}). See console for full list.`;
+        banner.classList.remove("hidden");
+      }
+
+      return issues;
+    }
+
+    function openRosterModal() {
+      document.getElementById("roster-modal").classList.remove("hidden");
+      renderRosterModal();
+      document.getElementById("roster-search").focus();
+    }
+
+    function closeRosterModal() {
+      document.getElementById("roster-modal").classList.add("hidden");
+    }
+
+    function handleRosterBackdropClick(event) {
+      if (event.target.id === "roster-modal") {
+        closeRosterModal();
+      }
+    }
+
+    function renderRosterModal() {
+      const search = document.getElementById("roster-search").value.trim().toLowerCase();
+      const universe = document.getElementById("roster-filter-universe").value;
+      const rarity = document.getElementById("roster-filter-rarity").value;
+
+      const filtered = ROSTER.filter(char => {
+        if (universe !== "ALL" && char.universe !== universe) return false;
+        if (rarity !== "ALL" && char.rarity !== rarity) return false;
+        if (search && !char.name.toLowerCase().includes(search) && !char.alignment.toLowerCase().includes(search)) {
+          return false;
+        }
+        return true;
+      });
+
+      document.getElementById("roster-modal-subtitle").textContent =
+        `Showing ${filtered.length} of ${ROSTER.length} characters • Filter by name, universe, or rarity.`;
+
+      const grid = document.getElementById("roster-modal-grid");
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full py-10 text-center text-xs text-slate-400">
+            No characters match your current filter.
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(char => {
+        const vals = Object.values(char.stats);
+        const avg = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+
+        const statsRows = TRAITS.map(t => {
+          const v = char.stats[t.key];
+          return `
+            <div class="flex items-center justify-between px-2 py-1 rounded bg-slate-900/90 border border-slate-800/80 text-[11px]">
+              <span class="font-bold text-slate-400">${t.short}</span>
+              <span class="font-black ${v >= 90 ? 'text-amber-300' : v >= 75 ? 'text-emerald-300' : 'text-slate-200'}">${v}</span>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 relative overflow-hidden">
+            <div class="absolute top-0 left-0 right-0 h-1" style="background-color: ${char.accentColor}"></div>
+            <div class="flex items-start justify-between gap-2 mt-1">
+              <div>
+                <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase text-slate-400">
+                  <span>${char.universe}</span>
+                  <span>•</span>
+                  <span>${char.rarity}</span>
+                  <span>•</span>
+                  <span>${char.alignment}</span>
+                </div>
+                <h3 class="text-sm font-black text-white mt-0.5">${char.name}</h3>
+              </div>
+              <div class="text-right">
+                <span class="text-[9px] uppercase text-slate-500 block">AVG</span>
+                <span class="text-sm font-black text-indigo-300">${avg}</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 mt-3">
+              ${statsRows}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // ==========================================
+    // 6. NAVIGATION & INITIALIZATION
     // ==========================================
     function init() {
+      validateRoster();
+      document.getElementById("roster-count-badge").textContent = ROSTER.length;
       renderArchetypes();
       renderSlots();
       loadStorageStats();
@@ -744,7 +940,7 @@
     }
 
     // ==========================================
-    // 6. SPINNING & DRAFTING LOGIC
+    // 7. SPINNING & DRAFTING LOGIC
     // ==========================================
     function pickWeightedCharacter() {
       const pool = state.universe === "ALL"
@@ -902,7 +1098,7 @@
     }
 
     // ==========================================
-    // 7. SCORING, SINGLE BOSS & 5-BOSS GAUNTLET
+    // 8. SCORING, SINGLE BOSS & 5-BOSS GAUNTLET
     // ==========================================
     function calculateBaseOvr() {
       const weights = ARCHETYPES[state.archetype].weights;
@@ -1095,7 +1291,6 @@
       const finalOvr = parseInt(document.getElementById("final-ovr").textContent, 10);
       const durabilityStat = state.slots.durability ? state.slots.durability.value : 50;
 
-      // Durability grants up to 35% damage mitigation on lost rounds
       const mitigationFactor = Math.max(0.65, 1 - (durabilityStat / 100) * 0.35);
       const maxHp = 100;
       let currentHp = maxHp;
@@ -1121,7 +1316,6 @@
 
         if (victory) {
           bossesDefeated++;
-          // Take minor chip damage if 1 clash was lost, then recover +15 HP patch between bosses
           const chipLoss = roundsWon < 3 ? Math.round(boss.baseDamage * 0.35 * mitigationFactor) : 0;
           const healGain = idx < BOSSES.length - 1 ? 15 : 0;
           currentHp = Math.min(maxHp, currentHp - chipLoss + healGain);
@@ -1259,7 +1453,7 @@
     }
 
     // ==========================================
-    // 8. HALL OF FAME STORAGE & COMPARISON
+    // 9. HALL OF FAME STORAGE & COMPARISON
     // ==========================================
     function getHallOfFame() {
       try {
@@ -1592,6 +1786,10 @@
     }
 
     document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !document.getElementById("roster-modal").classList.contains("hidden")) {
+        closeRosterModal();
+        return;
+      }
       if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT" || state.activeView !== "arena") return;
       if (e.code === "Space") {
         e.preventDefault();
