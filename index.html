@@ -231,7 +231,7 @@
                 <span id="encounter-mode-label" class="text-[11px] font-bold text-slate-400">Single Boss Clash • 3 Phases</span>
               </div>
               <h3 class="text-lg font-extrabold text-white mt-1">MULTIVERSE BOSS ARENA</h3>
-              <p class="text-xs text-slate-400">Battle through 3 escalating boss phases, exploit each boss's weakness trait, and test your build in the 5-Boss Gauntlet.</p>
+              <p class="text-xs text-slate-400">Battle through 3 escalating boss phases, exploit each boss's weakness trait, and step through the 5-Boss Gauntlet.</p>
             </div>
 
             <!-- Mode Toggle + Boss Selector -->
@@ -275,9 +275,15 @@
                 <p id="gauntlet-durability-note" class="text-[11px] text-slate-500 mt-1"></p>
               </div>
 
-              <div class="flex items-center gap-2">
-                <button onclick="runGauntletSimulation()" id="btn-run-gauntlet" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 font-extrabold text-xs text-white shadow-lg transition">
-                  Run 5-Boss Gauntlet
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="stepGauntlet()" id="btn-step-gauntlet" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 font-extrabold text-xs text-white shadow-lg transition">
+                  Start Gauntlet (Stage 1/5)
+                </button>
+                <button onclick="autoRunGauntlet()" id="btn-auto-gauntlet" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-bold text-xs text-slate-200 transition">
+                  Auto-Step Rest
+                </button>
+                <button onclick="resetGauntletStepState()" id="btn-reset-gauntlet" class="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 font-semibold text-xs text-slate-400 hover:text-white transition">
+                  Reset
                 </button>
               </div>
             </div>
@@ -633,6 +639,7 @@
       selectedBossId: "thanos",
       lastBattleOutcome: null,
       lastGauntletOutcome: null,
+      gauntletRun: null,
       bossAwardedThisRun: false,
       savedCurrentBuildId: null,
       compareIds: []
@@ -837,13 +844,13 @@
         ? "px-3 py-1 text-xs font-bold rounded-md bg-amber-600 text-white transition"
         : "px-3 py-1 text-xs font-bold rounded-md text-slate-400 hover:text-white transition";
 
-      document.getElementById("encounter-mode-label").textContent = isGauntlet ? "5-Boss Survival Gauntlet" : "Single Boss Clash • 3 Phases";
+      document.getElementById("encounter-mode-label").textContent = isGauntlet ? "5-Boss Survival Gauntlet • Step-by-Step" : "Single Boss Clash • 3 Phases";
       document.getElementById("single-boss-view").classList.toggle("hidden", isGauntlet);
       document.getElementById("gauntlet-view").classList.toggle("hidden", !isGauntlet);
       document.getElementById("boss-selector").classList.toggle("hidden", isGauntlet);
 
-      if (isGauntlet && !state.lastGauntletOutcome) {
-        runGauntletSimulation();
+      if (isGauntlet && !state.gauntletRun) {
+        initGauntletRun();
       }
     }
 
@@ -1372,19 +1379,159 @@
         : `<span class="text-rose-300 font-semibold">${boss.name} held strong across the 3 phases. Try another boss or the 5-Boss Gauntlet tab!</span>`;
     }
 
-    function runGauntletSimulation() {
+    function createFreshGauntletRun() {
       const finalOvr = parseInt(document.getElementById("final-ovr").textContent, 10);
       const durabilityStat = state.slots.durability ? state.slots.durability.value : 50;
-
       const baseMitigation = Math.max(0.65, 1 - (durabilityStat / 100) * 0.35);
-      const maxHp = 100;
-      let currentHp = maxHp;
-      let bossesDefeated = 0;
-      let weaknessesHit = 0;
-      let fallenAtBoss = null;
+
+      return {
+        finalOvr,
+        durabilityStat,
+        baseMitigation,
+        maxHp: 100,
+        currentHp: 100,
+        nextStageIndex: 0,
+        bossesDefeated: 0,
+        weaknessesHit: 0,
+        fallenAtBoss: null,
+        completed: false,
+        stageResults: []
+      };
+    }
+
+    function resolveNextGauntletStage(run) {
+      if (run.completed || run.nextStageIndex >= BOSSES.length) return false;
+
+      const idx = run.nextStageIndex;
+      const boss = BOSSES[idx];
+      const { roundsWon, victory, weaknessInfo, weaknessTraitMeta } = evaluateSingleEncounter(boss, run.finalOvr);
+
+      if (weaknessInfo.exploited) run.weaknessesHit++;
+      const stageMitigation = Math.max(0.5, run.baseMitigation * (1 - weaknessInfo.dmgReduction));
+
+      let hpDeltaText = "";
+      let statusBadge = "";
+
+      if (victory) {
+        run.bossesDefeated++;
+        statusBadge = "CLEARED";
+        const chipLoss = roundsWon < 3 ? Math.round(boss.baseDamage * 0.35 * stageMitigation) : 0;
+        const healGain = idx < BOSSES.length - 1 ? 15 : 0;
+        run.currentHp = Math.min(run.maxHp, run.currentHp - chipLoss + healGain);
+        hpDeltaText = chipLoss > 0
+          ? `-${chipLoss} dmg${healGain > 0 ? ` / +${healGain} heal` : ''}`
+          : (healGain > 0 ? `+${healGain} recovery` : 'Clean sweep');
+      } else {
+        statusBadge = "HIT";
+        const rawLoss = Math.round(boss.baseDamage * (1.25 - roundsWon * 0.25) * stageMitigation);
+        run.currentHp = Math.max(0, run.currentHp - rawLoss);
+        hpDeltaText = `-${rawLoss} HP`;
+        if (run.currentHp <= 0 && !run.fallenAtBoss) {
+          run.fallenAtBoss = boss.name;
+        }
+      }
+
+      run.stageResults.push({
+        idx,
+        boss,
+        victory,
+        statusBadge,
+        roundsWon,
+        weaknessExploited: weaknessInfo.exploited,
+        weaknessShort: weaknessTraitMeta ? weaknessTraitMeta.short : null,
+        hpDeltaText,
+        carryHp: run.currentHp
+      });
+
+      run.nextStageIndex++;
+
+      if (run.currentHp <= 0 || run.nextStageIndex >= BOSSES.length) {
+        run.completed = true;
+        finalizeGauntletRun(run);
+      }
+
+      return true;
+    }
+
+    function finalizeGauntletRun(run) {
+      const champion = run.bossesDefeated === BOSSES.length && run.currentHp > 0;
+      const summaryLabel = champion
+        ? `GAUNTLET CHAMPION (5/5 Cleared • ${run.currentHp} HP Remaining)`
+        : run.fallenAtBoss
+        ? `Eliminated by ${run.fallenAtBoss} (${run.bossesDefeated}/5 Bosses Cleared)`
+        : `Survived Gauntlet (${run.bossesDefeated}/5 Bosses Cleared • ${run.currentHp} HP Remaining)`;
+
+      state.lastGauntletOutcome = {
+        champion,
+        bossesDefeated: run.bossesDefeated,
+        totalBosses: BOSSES.length,
+        remainingHp: run.currentHp,
+        weaknessesHit: run.weaknessesHit,
+        summaryLabel
+      };
+
+      syncSavedBuildOutcome();
+    }
+
+    function renderGauntletView() {
+      const run = state.gauntletRun || createFreshGauntletRun();
+      const hpPct = Math.round((run.currentHp / run.maxHp) * 100);
+      const hpBar = document.getElementById("gauntlet-hp-bar");
+      hpBar.style.width = `${hpPct}%`;
+      hpBar.className = `h-full transition-all duration-300 ${
+        hpPct > 50 ? 'bg-emerald-500' : hpPct > 20 ? 'bg-amber-500' : 'bg-rose-500'
+      }`;
+
+      document.getElementById("gauntlet-hp-text").textContent = `${run.currentHp} / ${run.maxHp} HP`;
+      document.getElementById("gauntlet-durability-note").textContent =
+        `Durability (${run.durabilityStat}) reduces incoming damage by ${Math.round((1 - run.baseMitigation) * 100)}%; exploiting a boss weakness cuts that boss's damage by an extra 25%.`;
+
+      const stepBtn = document.getElementById("btn-step-gauntlet");
+      const autoBtn = document.getElementById("btn-auto-gauntlet");
+
+      if (run.completed) {
+        stepBtn.disabled = true;
+        stepBtn.textContent = "Gauntlet Finished";
+        stepBtn.className = "px-4 py-2.5 rounded-xl bg-slate-800 text-slate-400 font-extrabold text-xs cursor-not-allowed";
+        autoBtn.disabled = true;
+        autoBtn.className = "px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 font-bold text-xs text-slate-600 cursor-not-allowed";
+      } else {
+        stepBtn.disabled = false;
+        stepBtn.textContent = run.nextStageIndex === 0
+          ? `Start Gauntlet (Stage 1/${BOSSES.length})`
+          : `Next Boss (Stage ${run.nextStageIndex + 1}/${BOSSES.length})`;
+        stepBtn.className = "px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 font-extrabold text-xs text-white shadow-lg transition cursor-pointer";
+        autoBtn.disabled = false;
+        autoBtn.className = "px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-bold text-xs text-slate-200 transition cursor-pointer";
+      }
 
       const stageCards = BOSSES.map((boss, idx) => {
-        if (currentHp <= 0) {
+        const resolved = run.stageResults.find(s => s.idx === idx);
+        if (resolved) {
+          return `
+            <div class="bg-slate-900 border ${resolved.victory ? 'border-emerald-500/40' : 'border-rose-500/40'} rounded-xl p-3.5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-bold uppercase text-slate-400">Stage ${idx + 1}</span>
+                  <span class="text-[10px] font-black px-1.5 py-0.5 rounded ${resolved.victory ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+                    ${resolved.statusBadge}
+                  </span>
+                </div>
+                <h5 class="text-sm font-black text-white mt-1">${boss.name}</h5>
+                ${resolved.weaknessShort ? `<p class="text-[10px] font-bold ${resolved.weaknessExploited ? 'text-amber-300' : 'text-slate-500'} mt-0.5">Weak: ${resolved.weaknessShort} ${resolved.weaknessExploited ? '(Hit!)' : ''}</p>` : ''}
+                <p class="text-[11px] text-slate-400 mt-1">Phases: <strong class="text-slate-200">${resolved.roundsWon}/3</strong></p>
+                <p class="text-[11px] font-semibold ${resolved.victory ? 'text-emerald-300' : 'text-rose-300'} mt-1">${resolved.hpDeltaText}</p>
+              </div>
+
+              <div class="mt-3 pt-2 border-t border-slate-800 flex items-center justify-between text-[11px]">
+                <span class="text-slate-400">Carry HP:</span>
+                <strong class="${resolved.carryHp > 35 ? 'text-emerald-400' : resolved.carryHp > 0 ? 'text-amber-400' : 'text-rose-400'}">${resolved.carryHp} HP</strong>
+              </div>
+            </div>
+          `;
+        }
+
+        if (run.completed && run.currentHp <= 0) {
           return `
             <div class="bg-slate-900/50 border border-slate-800/70 rounded-xl p-3.5 opacity-50 flex flex-col justify-between">
               <div>
@@ -1397,92 +1544,80 @@
           `;
         }
 
-        const { roundsWon, victory, weaknessInfo, weaknessTraitMeta } = evaluateSingleEncounter(boss, finalOvr);
-        if (weaknessInfo.exploited) weaknessesHit++;
-        const stageMitigation = Math.max(0.5, baseMitigation * (1 - weaknessInfo.dmgReduction));
-
-        let hpDeltaText = "";
-
-        if (victory) {
-          bossesDefeated++;
-          const chipLoss = roundsWon < 3 ? Math.round(boss.baseDamage * 0.35 * stageMitigation) : 0;
-          const healGain = idx < BOSSES.length - 1 ? 15 : 0;
-          currentHp = Math.min(maxHp, currentHp - chipLoss + healGain);
-          hpDeltaText = chipLoss > 0
-            ? `-${chipLoss} dmg${healGain > 0 ? ` / +${healGain} heal` : ''}`
-            : (healGain > 0 ? `+${healGain} recovery` : 'Clean sweep');
-        } else {
-          const rawLoss = Math.round(boss.baseDamage * (1.25 - roundsWon * 0.25) * stageMitigation);
-          currentHp = Math.max(0, currentHp - rawLoss);
-          hpDeltaText = `-${rawLoss} HP`;
-          if (currentHp <= 0 && !fallenAtBoss) {
-            fallenAtBoss = boss.name;
-          }
-        }
-
+        const isNext = !run.completed && idx === run.nextStageIndex;
         return `
-          <div class="bg-slate-900 border ${victory ? 'border-emerald-500/40' : 'border-rose-500/40'} rounded-xl p-3.5 flex flex-col justify-between">
+          <div class="bg-slate-950/70 border ${isNext ? 'border-amber-500/60' : 'border-slate-800/80'} rounded-xl p-3.5 flex flex-col justify-between ${isNext ? '' : 'opacity-70'}">
             <div>
               <div class="flex items-center justify-between">
-                <span class="text-[10px] font-bold uppercase text-slate-400">Stage ${idx + 1}</span>
-                <span class="text-[10px] font-black px-1.5 py-0.5 rounded ${victory ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
-                  ${victory ? 'CLEARED' : 'HIT'}
+                <span class="text-[10px] font-bold uppercase ${isNext ? 'text-amber-300' : 'text-slate-500'}">Stage ${idx + 1}</span>
+                <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${isNext ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-500'}">
+                  ${isNext ? 'Next Up' : 'Queued'}
                 </span>
               </div>
-              <h5 class="text-sm font-black text-white mt-1">${boss.name}</h5>
-              ${weaknessTraitMeta ? `<p class="text-[10px] font-bold ${weaknessInfo.exploited ? 'text-amber-300' : 'text-slate-500'} mt-0.5">Weak: ${weaknessTraitMeta.short} ${weaknessInfo.exploited ? '(Hit!)' : ''}</p>` : ''}
-              <p class="text-[11px] text-slate-400 mt-1">Phases: <strong class="text-slate-200">${roundsWon}/3</strong></p>
-              <p class="text-[11px] font-semibold ${victory ? 'text-emerald-300' : 'text-rose-300'} mt-1">${hpDeltaText}</p>
+              <h5 class="text-sm font-black text-slate-200 mt-1">${boss.name}</h5>
+              <p class="text-[11px] text-slate-400 mt-1">REQ OVR: <strong class="text-slate-300">${boss.targetRating}</strong> • Base: ${boss.baseDamage}</p>
             </div>
 
-            <div class="mt-3 pt-2 border-t border-slate-800 flex items-center justify-between text-[11px]">
-              <span class="text-slate-400">Carry HP:</span>
-              <strong class="${currentHp > 35 ? 'text-emerald-400' : currentHp > 0 ? 'text-amber-400' : 'text-rose-400'}">${currentHp} HP</strong>
+            <div class="mt-3 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
+              <span class="text-slate-500">Status:</span>
+              <span class="text-slate-400 font-semibold">${isNext ? 'Ready to clash' : 'Awaiting'}</span>
             </div>
           </div>
         `;
       });
 
-      const hpPct = Math.round((currentHp / maxHp) * 100);
-      const hpBar = document.getElementById("gauntlet-hp-bar");
-      hpBar.style.width = `${hpPct}%`;
-      hpBar.className = `h-full transition-all duration-300 ${
-        hpPct > 50 ? 'bg-emerald-500' : hpPct > 20 ? 'bg-amber-500' : 'bg-rose-500'
-      }`;
-
-      document.getElementById("gauntlet-hp-text").textContent = `${currentHp} / ${maxHp} HP`;
-      document.getElementById("gauntlet-durability-note").textContent =
-        `Durability (${durabilityStat}) reduces incoming damage by ${Math.round((1 - baseMitigation) * 100)}%; exploiting a boss weakness cuts that boss's damage by an extra 25%.`;
-
       document.getElementById("gauntlet-stages").innerHTML = stageCards.join("");
 
-      const champion = bossesDefeated === BOSSES.length && currentHp > 0;
-      const summaryLabel = champion
-        ? `GAUNTLET CHAMPION (5/5 Cleared • ${currentHp} HP Remaining)`
-        : fallenAtBoss
-        ? `Eliminated by ${fallenAtBoss} (${bossesDefeated}/5 Bosses Cleared)`
-        : `Survived Gauntlet (${bossesDefeated}/5 Bosses Cleared • ${currentHp} HP Remaining)`;
-
-      state.lastGauntletOutcome = {
-        champion,
-        bossesDefeated,
-        totalBosses: BOSSES.length,
-        remainingHp: currentHp,
-        weaknessesHit,
-        summaryLabel
-      };
-
-      syncSavedBuildOutcome();
-
       const outcomeBanner = document.getElementById("gauntlet-outcome-banner");
+      if (!run.completed) {
+        const currentBoss = BOSSES[run.nextStageIndex] || BOSSES[0];
+        outcomeBanner.className = "bg-slate-950/80 border border-slate-800 rounded-xl p-4 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2";
+        outcomeBanner.innerHTML = run.stageResults.length === 0
+          ? `<div><strong class="text-sm text-white block">Gauntlet Ready</strong>Click <strong>Start Gauntlet</strong> to face <strong>${currentBoss.name}</strong> (Stage 1/5) or <strong>Auto-Step Rest</strong> to play through sequentially.</div>`
+          : `<div><strong class="text-sm text-amber-300 block">Stage ${run.stageResults.length}/${BOSSES.length} Resolved • ${run.currentHp} HP Remaining</strong>Next up: <strong>${currentBoss.name}</strong> (${currentBoss.difficulty}).</div>`;
+        return;
+      }
+
+      const champion = run.bossesDefeated === BOSSES.length && run.currentHp > 0;
+      const summaryLabel = state.lastGauntletOutcome ? state.lastGauntletOutcome.summaryLabel : "";
       outcomeBanner.className = `rounded-xl p-4 text-xs flex flex-wrap items-center justify-between gap-2 border ${
         champion
           ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-200'
           : 'bg-slate-950/90 border-slate-800 text-slate-300'
       }`;
       outcomeBanner.innerHTML = champion
-        ? `<div><strong class="text-sm text-emerald-300 block">🏆 GAUNTLET CHAMPION!</strong>Conquered all 5 bosses with ${currentHp} HP remaining (exploited ${weaknessesHit}/5 boss weaknesses).</div>`
-        : `<div><strong class="text-sm text-white block">Gauntlet Run Complete: ${summaryLabel}</strong>Boss weaknesses exploited: <strong>${weaknessesHit}/5</strong>.</div>`;
+        ? `<div><strong class="text-sm text-emerald-300 block">🏆 GAUNTLET CHAMPION!</strong>Conquered all 5 bosses with ${run.currentHp} HP remaining (exploited ${run.weaknessesHit}/5 boss weaknesses).</div>`
+        : `<div><strong class="text-sm text-white block">Gauntlet Run Complete: ${summaryLabel}</strong>Boss weaknesses exploited: <strong>${run.weaknessesHit}/5</strong>.</div>`;
+    }
+
+    function initGauntletRun() {
+      state.gauntletRun = createFreshGauntletRun();
+      state.lastGauntletOutcome = null;
+      syncSavedBuildOutcome();
+      renderGauntletView();
+    }
+
+    function stepGauntlet() {
+      if (!state.gauntletRun) {
+        initGauntletRun();
+      }
+      if (state.gauntletRun.completed) return;
+      resolveNextGauntletStage(state.gauntletRun);
+      renderGauntletView();
+    }
+
+    function autoRunGauntlet() {
+      if (!state.gauntletRun) {
+        initGauntletRun();
+      }
+      while (!state.gauntletRun.completed) {
+        if (!resolveNextGauntletStage(state.gauntletRun)) break;
+      }
+      renderGauntletView();
+    }
+
+    function resetGauntletStepState() {
+      initGauntletRun();
     }
 
     function syncSavedBuildOutcome() {
@@ -1524,7 +1659,7 @@
 
       const defaultBoss = finalOvr >= 94 ? "galactus" : finalOvr >= 90 ? "darkseid" : finalOvr >= 85 ? "thanos" : finalOvr >= 78 ? "ultron" : "loki";
       runBossSimulation(defaultBoss);
-      runGauntletSimulation();
+      initGauntletRun();
 
       if (state.mode === "freeplay") {
         const prevBest = parseInt(localStorage.getItem("sb_best_freeplay") || "0", 10);
@@ -1851,6 +1986,7 @@
       state.gameOver = false;
       state.lastBattleOutcome = null;
       state.lastGauntletOutcome = null;
+      state.gauntletRun = null;
       state.bossAwardedThisRun = false;
       state.savedCurrentBuildId = null;
       state.rng = state.mode === "daily"
