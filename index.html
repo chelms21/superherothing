@@ -71,9 +71,9 @@
 
         <div class="flex items-center gap-2">
           <select id="universe-filter" onchange="handleFilterChange()" class="bg-slate-950 border border-slate-800 text-xs font-semibold rounded-lg px-3 py-1.5 text-slate-200 focus:outline-none focus:border-indigo-500">
-            <option value="ALL">All Universes (40)</option>
-            <option value="Marvel">Marvel Only (20)</option>
-            <option value="DC">DC Only (20)</option>
+            <option value="ALL">All Universes (66)</option>
+            <option value="Marvel">Marvel Only (33)</option>
+            <option value="DC">DC Only (33)</option>
           </select>
 
           <button onclick="resetGame()" title="Restart Run (N)" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
@@ -324,7 +324,7 @@
 
   <script>
     // ==========================================
-    // 1. EXPANDED 40-CHARACTER JSON ROSTER
+    // 1. EXPANDED 66-CHARACTER JSON ROSTER
     // ==========================================
     const ROSTER = [
       // STREET (19)
@@ -337,7 +337,7 @@
       { id: "red_hood", name: "Red Hood", universe: "DC", alignment: "Anti-Hero", rarity: "Street", accentColor: "#dc2626", stats: { strength: 45, speed: 52, intelligence: 84, durability: 54, energy: 20, combat: 94 } },
       { id: "peacemaker", name: "Peacemaker", universe: "DC", alignment: "Anti-Hero", rarity: "Street", accentColor: "#0ea5e9", stats: { strength: 46, speed: 44, intelligence: 68, durability: 58, energy: 18, combat: 87 } },
       { id: "batgirl", name: "Batgirl", universe: "DC", alignment: "Hero", rarity: "Street", accentColor: "#7e22ce", stats: { strength: 38, speed: 54, intelligence: 91, durability: 46, energy: 18, combat: 91 } },
-      { id: "deathstroke_jr_none", name: "Robin", universe: "DC", alignment: "Hero", rarity: "Street", accentColor: "#15803d", stats: { strength: 37, speed: 55, intelligence: 84, durability: 45, energy: 16, combat: 90 } },
+      { id: "robin", name: "Robin", universe: "DC", alignment: "Hero", rarity: "Street", accentColor: "#15803d", stats: { strength: 37, speed: 55, intelligence: 84, durability: 45, energy: 16, combat: 90 } },
       { id: "daredevil", name: "Daredevil", universe: "Marvel", alignment: "Hero", rarity: "Street", accentColor: "#b91c1c", stats: { strength: 41, speed: 55, intelligence: 81, durability: 50, energy: 15, combat: 96 } },
       { id: "black_widow", name: "Black Widow", universe: "Marvel", alignment: "Hero", rarity: "Street", accentColor: "#dc2626", stats: { strength: 36, speed: 50, intelligence: 85, durability: 44, energy: 24, combat: 94 } },
       { id: "hawkeye", name: "Hawkeye", universe: "Marvel", alignment: "Hero", rarity: "Street", accentColor: "#6d28d9", stats: { strength: 35, speed: 45, intelligence: 76, durability: 42, energy: 28, combat: 89 } },
@@ -401,6 +401,7 @@
       { id: "phoenix", name: "Phoenix", universe: "Marvel", alignment: "Anti-Hero", rarity: "Omega", accentColor: "#ef4444", stats: { strength: 45, speed: 85, intelligence: 86, durability: 85, energy: 100, combat: 72 } },
       { id: "franklin_richards", name: "Franklin Richards", universe: "Marvel", alignment: "Hero", rarity: "Omega", accentColor: "#6366f1", stats: { strength: 40, speed: 80, intelligence: 92, durability: 85, energy: 100, combat: 55 } }
     ];
+
     // ==========================================
     // 2. BOSS ROSTER (ORDERED FOR GAUNTLET)
     // ==========================================
@@ -1100,7 +1101,6 @@
       let currentHp = maxHp;
       let bossesDefeated = 0;
       let fallenAtBoss = null;
-      let newWinsCounted = 0;
 
       const stageCards = BOSSES.map((boss, idx) => {
         if (currentHp <= 0) {
